@@ -165,7 +165,7 @@ Uses Harmony by Andreas Pardeike (MIT License, included). It is started by Unity
 1. オプション > Faster Startup の「削除」を押します。
 2. サブスクライブを解除します。
 
-先に解除してしまったときは、ゲームを終了してから、Cities2.exe と同じフォルダーにある winhttp.dll、doorstop_config.ini、FasterStartup フォルダーを削除してください。残したままでも、このMODのない起動が3回続くと、自動で何もしなくなります。
+「削除」を押す前にサブスクライブを解除してしまったときは、ゲームを終了してから、Cities2.exe と同じフォルダーにある winhttp.dll、doorstop_config.ini、FasterStartup フォルダーを削除してください。残したままでも、このMODのない起動が3回続くと、自動で何もしなくなります。
 
 ## AIの利用について
 このMODはAI（AnthropicのClaude）の支援を受けて作成しました。英語の文章（この説明文と、ゲーム内の英語の表示）はAIで作成しています。
