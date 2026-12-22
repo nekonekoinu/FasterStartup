@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Started by UnityDoorstop before the game itself. A name of its own, and nothing else in its folder: the game adds
+       the folder of every loaded library to the places where it looks for the libraries of the mods. -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <AssemblyName>FasterStartup.Early</AssemblyName>
+    <RootNamespace>FasterStartup</RootNamespace>
+    <Version>0.3.0</Version>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <DebugType>none</DebugType>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+    <ManagedPath>C:\Program Files (x86)\Steam\steamapps\common\Cities Skylines II\Cities2_Data\Managed</ManagedPath>
+    <Main>..\FasterStartup\</Main>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Remove="bin\**;obj\**;tests\**" />
+    <Compile Include="$(Main)LookupPatches.cs;$(Main)PathIndex.cs;$(Main)Fingerprint.cs" Link="Shared\%(Filename)%(Extension)" />
+    <EmbeddedResource Include="$(Main).lib\0Harmony.dll" LogicalName="Harmony" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="Game;Colossal.Core;Colossal.Logging;Colossal.IO.AssetDatabase;Colossal.Mono.Cecil;Colossal.PSI.Common;Unity.Entities;UnityEngine.CoreModule">
+      <HintPath>$(ManagedPath)\%(Identity).dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="0Harmony">
+      <HintPath>$(Main).lib\0Harmony.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+</Project>

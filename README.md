@@ -36,9 +36,20 @@ The game loads mods from Paradox Mods only after the slow part of its start. Loc
 - **`FasterStartup`** does the work. It has to be in the local `Mods` folder.
 - **`FasterStartupInstaller`** is what you get on Paradox Mods. It carries the other one in the folder `.local`, which the game skips, and copies it to `Mods/FasterStartup` only when you press the button. It never installs, updates or removes anything on its own.
 
-## Starts that cannot be sped up
+There is also an optional third part, **`FasterStartupEarly`**, see "The early part".
 
-After the login to Paradox Mods, `GameManager.RegisterPdxSdk` registers the mods of the playset. If the login and the synchronization are done within the first few seconds, the game waits for this registration before it loads any code mod, local ones included ("Preload Mods at boot" in `SceneFlow.log`). Otherwise it loads the local mods first and the playset later ("Defer Mods load"). Only the second kind of start can be sped up. On the PC measured above, 4 of 13 starts were of the first kind. The options page says so, and `startup_history.csv` marks these starts as `too late`.
+## Starts that are not sped up without the early part
+
+After the login to Paradox Mods, `GameManager.RegisterPdxSdk` registers the mods of the playset. If the login and the synchronization are done within the first few seconds, the game waits for this registration before it loads any code mod, local ones included ("Preload Mods at boot" in `SceneFlow.log`). Otherwise it loads the local mods first and the playset later ("Defer Mods load"). Without the early part, only the second kind of start is sped up. On the PC measured above, 4 of 13 starts were of the first kind. The options page says so, and `startup_history.csv` marks these starts as `too late`.
+
+## The early part
+
+`FasterStartup.Early.dll` contains the same lookups as the local mod and is started by [UnityDoorstop](https://github.com/NeighTools/UnityDoorstop) 4.5.0 before the game itself, so they are in place before the first mod is registered. The local mod notices and leaves out its own. It is installed only with its own button on the installer's options page, next to `Cities2.exe`:
+
+- `winhttp.dll` (UnityDoorstop, unmodified, LGPL 2.1), `doorstop_config.ini`, `FasterStartup\FasterStartup.Early.dll` and `FasterStartup\LICENSES.txt`. No file of the game is changed. If another framework (such as BepInEx) uses files of the same name, nothing is installed.
+- It patches nothing until Unity has loaded the first scene. It does nothing if the local mod is gone or turned off, if the game's code is not what it expects, or for one start after two in a row that did not reach the main menu (`ModsData/FasterStartup/early_unfinished_starts.txt`).
+- To turn it off by hand, delete `winhttp.dll`.
+- Its log is `Logs/FasterStartup.Early.log`. How much time it saves at a start of the first kind has not been measured yet.
 
 ## How it works
 
@@ -60,7 +71,7 @@ Requirements: Cities: Skylines II and the .NET SDK (8 or later; the projects tar
 dotnet build -c Release FasterStartupInstaller
 ```
 
-- This builds both mods. If the game is not in the default Steam folder, add `-p:ManagedPath="<game folder>\Cities2_Data\Managed"`.
+- This builds both mods and the early part. If the game is not in the default Steam folder, add `-p:ManagedPath="<game folder>\Cities2_Data\Managed"`.
 - Output: `%LOCALAPPDATA%\CS2ModsBuild\FasterStartupInstaller\bin\Release\netstandard2.1\`. `Directory.Build.props` keeps it out of the game's user data folder, which the game scans for mods.
 - To install without the button, copy `FasterStartup.dll` and `0Harmony.dll` to `%USERPROFILE%\AppData\LocalLow\Colossal Order\Cities Skylines II\Mods\FasterStartup\` while the game is not running.
 
@@ -72,9 +83,10 @@ dotnet build -c Release FasterStartupInstaller
 | `FasterStartup/WaitPatches.cs` | The shorter waits |
 | `FasterStartup/Fingerprint.cs` | The fingerprint of the game's search method |
 | `FasterStartup/StartupTimer.cs`, `TimingPatches.cs`, `StateRecord.cs` | Start times and, with "Detailed timing", a record of what was loaded |
-| `FasterStartup/LocalInstall.cs` | Installing and removing (used by both mods) |
+| `FasterStartup/LocalInstall.cs`, `EarlyInstall.cs` | Installing and removing the local mod and the early part (used by both mods) |
 | `FasterStartup/BugReport.cs`, `ModLog.cs` | The report and request buttons (used by both mods), and copies of the log of the last three starts |
 | `FasterStartup/tests/` | Checks run outside the game against the game's assemblies and real mod folders (read only): the answers of the patched code must be those of the original code |
+| `FasterStartupEarly/` | The early part, UnityDoorstop and the license texts |
 | `FasterStartupInstaller/` | The mod on Paradox Mods |
 
 ## Bug reports and requests
@@ -83,7 +95,7 @@ In [Issues](https://github.com/nekonekoinu/FasterStartup/issues), in English or 
 
 ## License
 
-MIT, see [LICENSE](LICENSE). Includes Harmony by Andreas Pardeike, also under the [MIT License](FasterStartup/.lib/LICENSE-Harmony.txt).
+MIT, see [LICENSE](LICENSE). Includes Harmony by Andreas Pardeike, also under the [MIT License](FasterStartup/.lib/LICENSE-Harmony.txt). The early part includes UnityDoorstop 4.5.0 by NeighTools, unmodified, under the [LGPL 2.1](FasterStartupEarly/.doorstop/LICENSES.txt).
 
 ---
 
@@ -123,9 +135,20 @@ Paradox ModsのMODは、起動の遅い部分が終わってから読み込ま�
 - **`FasterStartup`**: 起動を速くする本体です。ローカルの `Mods` フォルダーに置く必要があります。
 - **`FasterStartupInstaller`**: Paradox Modsで配布するMODです。本体を、ゲームが読み飛ばす `.local` フォルダーに入れて持っていて、ボタンを押したときだけ `Mods/FasterStartup` へコピーします。自動でインストール・更新・削除をすることはありません。
 
-## 高速化できない起動
+ほかに、任意で追加できる3つ目の部品 **`FasterStartupEarly`** があります（「先に読み込む部品」の節）。
 
-ゲームは、Paradox Modsへのログインの後に、プレイセットのMODを登録します（`GameManager.RegisterPdxSdk`）。ログインと同期が最初の数秒で終わると、ローカルのものを含むコードMODを読み込む前に、この登録が終わるのを待ちます（`SceneFlow.log` の「Preload Mods at boot」）。間に合わなければ、先にローカルのMODを読み込み、プレイセットは後で登録します（「Defer Mods load」）。高速化できるのは後者だけです。上の計測をしたパソコンでは、13回中4回が前者でした。その場合はオプションに表示され、`startup_history.csv` に `too late` と記録されます。
+## 「先に読み込む部品」なしでは速くならない起動
+
+ゲームは、Paradox Modsへのログインの後に、プレイセットのMODを登録します（`GameManager.RegisterPdxSdk`）。ログインと同期が最初の数秒で終わると、ローカルのものを含むコードMODを読み込む前に、この登録が終わるのを待ちます（`SceneFlow.log` の「Preload Mods at boot」）。間に合わなければ、先にローカルのMODを読み込み、プレイセットは後で登録します（「Defer Mods load」）。「先に読み込む部品」がなければ、速くなるのは後者だけです。上の計測をしたパソコンでは、13回中4回が前者でした。その場合はオプションに表示され、`startup_history.csv` に `too late` と記録されます。
+
+## 先に読み込む部品
+
+`FasterStartup.Early.dll` は、本体と同じ検索・登録の高速化を持ち、[UnityDoorstop](https://github.com/NeighTools/UnityDoorstop) 4.5.0 によってゲーム本体より先に動きます。そのため、最初のMODが登録される前に高速化が有効になります。本体はそれに気づくと、自分では置き換えません。Installer のオプションにある専用のボタンを押したときだけ、`Cities2.exe` と同じ場所に追加します。
+
+- 追加するのは `winhttp.dll`（UnityDoorstop。改変なし、LGPL 2.1）、`doorstop_config.ini`、`FasterStartup\FasterStartup.Early.dll`、`FasterStartup\LICENSES.txt` です。ゲームの元のファイルは変更しません。BepInExなどが同じ名前のファイルを使っているときは、何も追加しません。
+- Unityが最初の画面を読み込むまで、何も置き換えません。本体がない・オフのとき、ゲームのコードが想定と違うとき、起動が2回続けてメインメニューまで届かなかった後の1回（`ModsData/FasterStartup/early_unfinished_starts.txt`）は、何もしません。
+- 手作業で止めるには、`winhttp.dll` を削除します。
+- ログは `Logs/FasterStartup.Early.log` です。前者の起動が何分縮むかは、まだ計測していません。
 
 ## 仕組み
 
@@ -147,7 +170,7 @@ Paradox ModsのMODは、起動の遅い部分が終わってから読み込ま�
 dotnet build -c Release FasterStartupInstaller
 ```
 
-- 2つのMODがまとめてビルドされます。ゲームがSteamの標準の場所にないときは、`-p:ManagedPath="<ゲームのフォルダー>\Cities2_Data\Managed"` を付けてください。
+- 2つのMODと、先に読み込む部品がまとめてビルドされます。ゲームがSteamの標準の場所にないときは、`-p:ManagedPath="<ゲームのフォルダー>\Cities2_Data\Managed"` を付けてください。
 - 出力先は `%LOCALAPPDATA%\CS2ModsBuild\FasterStartupInstaller\bin\Release\netstandard2.1\` です。
 - ボタンを使わずに入れるときは、ゲームを終了した状態で、`FasterStartup.dll` と `0Harmony.dll` を `%USERPROFILE%\AppData\LocalLow\Colossal Order\Cities Skylines II\Mods\FasterStartup\` へコピーしてください。
 
@@ -157,4 +180,4 @@ dotnet build -c Release FasterStartupInstaller
 
 ## ライセンス
 
-MITライセンスです（[LICENSE](LICENSE)）。Andreas Pardeikeさんの Harmony（[MITライセンス](FasterStartup/.lib/LICENSE-Harmony.txt)）を同梱しています。
+MITライセンスです（[LICENSE](LICENSE)）。Andreas Pardeikeさんの Harmony（[MITライセンス](FasterStartup/.lib/LICENSE-Harmony.txt)）を同梱しています。先に読み込む部品には、NeighToolsの UnityDoorstop 4.5.0（改変なし、[LGPL 2.1](FasterStartupEarly/.doorstop/LICENSES.txt)）も同梱しています。

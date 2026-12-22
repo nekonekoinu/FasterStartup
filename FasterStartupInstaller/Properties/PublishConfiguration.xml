@@ -31,7 +31,17 @@ You will hardly notice it if:
 
 It does not change how long a city takes to load, the frame rate or the simulation speed.
 
-**Some starts cannot be sped up.** If the connection to Paradox Mods is ready within the first few seconds, the game goes through the mods before it loads Faster Startup. This is up to the game and differs from start to start: on the PC measured below it was 4 of 13 starts, and it may be more or fewer on yours. Such a start takes as long as without the mod, and Options > Faster Startup says so.
+**Some starts are not sped up unless you add the early part.** If the connection to Paradox Mods is ready within the first few seconds, the game goes through the mods before it loads Faster Startup. This is up to the game and differs from start to start: on the PC measured below it was 4 of 13 starts, and it may be more or fewer on yours. Such a start takes as long as without the mod, and Options > Faster Startup says so.
+
+## Optional: the early part
+The early part is started before the game itself, so the speed-up is in place at every start, including those above. (That it is in place and that the same mods are loaded has been checked; how much time it saves at such a start has not been measured yet.) To add it, click "Install the early part" in Options > Faster Startup – Installer. Please know what it does first:
+
+* **It adds files to the game's own folder**, next to Cities2.exe: winhttp.dll (UnityDoorstop, which BepInEx uses too), doorstop_config.ini and the folder FasterStartup. None of the game's files is changed.
+* **If the game does not start any more, delete winhttp.dll in that folder.** That alone turns the early part off. As a safeguard, it also stays off for one start after two starts in a row that did not reach the main menu.
+* Some antivirus programs may be suspicious of a winhttp.dll next to a game.
+* It is not installed if another program, such as BepInEx, already uses files of the same name. It is not available on Linux and Steam Deck.
+
+You do not need it: without it, all other starts are sped up just the same.
 
 To see what it does for you: Options > Faster Startup shows how long this start took. Turn off "Speed up loading of mods" for one start to compare.
 
@@ -55,6 +65,7 @@ This option saves a lot of time, but some mods might need the longer wait, so it
 ## What it puts on your computer
 * When you click "Install or update", it copies two files, FasterStartup.dll and 0Harmony.dll, to the folder Mods/FasterStartup in the game's user data folder (on Windows: AppData/LocalLow/Colossal Order/Cities Skylines II).
 * It never installs or updates anything on its own. After an update of this mod, a notification asks you to click the button again. You can turn the notification off.
+* Only if you click "Install the early part": the files listed under "Optional: the early part", in the game's own folder.
 * **Unsubscribing does not delete these files.** See "Removing the mod".
 * It also writes its settings (ModsSettings), logs (Logs), and a table of your start times, copies of its log and the zips for problem reports (ModsData/FasterStartup). It sends nothing over the internet.
 
@@ -63,10 +74,10 @@ This option saves a lot of time, but some mods might need the longer wait, so it
 * Before it replaces any of the game's code, it checks that the code is what it expects. If that is not the case after a game update, the affected speed-up stays off and the game works the usual way.
 
 ## Removing the mod
-1. Click "Remove" in Options > Faster Startup – Installer.
+1. Click "Remove" in Options > Faster Startup – Installer. This also removes the early part.
 2. Unsubscribe.
 
-If you have already unsubscribed: click "Remove Faster Startup" in Options > Faster Startup, or click "Open the install folder", quit the game and delete the folder FasterStartup yourself.
+If you have already unsubscribed: click "Remove Faster Startup" in Options > Faster Startup, or click "Open the install folder", quit the game and delete the folder FasterStartup yourself. If you had added the early part, also delete winhttp.dll, doorstop_config.ini and the folder FasterStartup next to Cities2.exe.
 
 ## AI disclosure
 This mod was developed with the help of AI (Claude by Anthropic). The English texts, including this description and the English in-game texts, were written with AI.
@@ -75,7 +86,7 @@ This mod was developed with the help of AI (Claude by Anthropic). The English te
 https://github.com/nekonekoinu/FasterStartup (English or Japanese). "Report a problem" on the options page makes a zip of the logs (without your Windows user name, Steam ID, e-mail addresses and computer name) and opens the report form. Attach the zip yourself: nothing is sent automatically. For ideas and questions there is "Send a request".
 
 ## Credits
-Uses Harmony by Andreas Pardeike (MIT License, included).
+Uses Harmony by Andreas Pardeike (MIT License, included). The early part uses UnityDoorstop 4.5.0 by NeighTools, unmodified (LGPL 2.1, license included, source: https://github.com/NeighTools/UnityDoorstop).
 
 # 日本語（Japanese）
 **MODが多いほど、ゲームの起動時間を短くできるMODです。** MOD 973個のパソコンでは、すべてのMODの準備が終わるまでの時間が、約15分から約10分に、オプションを1つ加えると6分弱になりました。
@@ -102,7 +113,17 @@ Uses Harmony by Andreas Pardeike (MIT License, included).
 
 都市を読み込む時間、フレームレート、シミュレーションの速さは変わりません。
 
-**高速化できない起動もあります。** Paradox Modsへの接続が最初の数秒で終わると、ゲームはFaster Startupを読み込む前に、MODの処理を始めます。これはゲーム側で決まり、起動のたびに変わります。下の計測をしたパソコンでは13回中4回でしたが、環境によって増減します。その起動にかかる時間はMODなしのときと同じで、オプション > Faster Startup にもそう表示されます。
+**「先に読み込む部品」を入れないと、速くならない起動もあります。** Paradox Modsへの接続が最初の数秒で終わると、ゲームはFaster Startupを読み込む前に、MODの処理を始めます。これはゲーム側で決まり、起動のたびに変わります。下の計測をしたパソコンでは13回中4回でしたが、環境によって増減します。その起動にかかる時間はMODなしのときと同じで、オプション > Faster Startup にもそう表示されます。
+
+## 先に読み込む部品（任意）
+ゲーム本体より先に動く部品です。上のような起動も含めて、どの起動でも高速化が間に合うようになります（間に合うことと、同じMODが読み込まれることは確認済みです。上のような起動が何分縮むかは、まだ計測していません）。入れるには、オプション > Faster Startup – Installer の「先に読み込む部品をインストール」を押します。その前に、次のことを知っておいてください。
+
+* **ゲームのフォルダーにファイルを追加します。** Cities2.exe と同じ場所に、winhttp.dll（UnityDoorstop。BepInExも使っている部品）、doorstop_config.ini、FasterStartup フォルダーを追加します。ゲームの元のファイルは変更しません。
+* **ゲームが起動しなくなったら、そのフォルダーの winhttp.dll を削除してください。** それだけで、この部品は動かなくなります。念のため、起動が2回続けてメインメニューまで届かなかったときは、次の1回は自動で何もしません。
+* ウイルス対策ソフトによっては、ゲームのフォルダーにある winhttp.dll を疑うことがあります。
+* BepInExなど、ほかのプログラムが同じ名前のファイルを使っているときは、インストールしません。LinuxとSteam Deckでは使えません。
+
+なくても困りません。それ以外の起動は、入れなくても同じように速くなります。
 
 自分の環境での効果は、オプション > Faster Startup の「今回の起動時間」で分かります。「MODの読み込みを高速化」をオフにして一度起動すると、比べられます。
 
@@ -126,7 +147,8 @@ Uses Harmony by Andreas Pardeike (MIT License, included).
 ## パソコンに置くもの
 * 「インストール・更新」を押すと、ゲームのユーザーデータのフォルダー（Windowsでは AppData/LocalLow/Colossal Order/Cities Skylines II）の Mods/FasterStartup へ、FasterStartup.dll と 0Harmony.dll の2つのファイルをコピーします。
 * 自動でインストールや更新をすることはありません。このMODが更新されると通知が出るので、もう一度ボタンを押してください。通知はオフにできます。
-* **サブスクライブを解除しても、この2つのファイルは消えません。** 「MODを外すとき」を参照してください。
+* 「先に読み込む部品をインストール」を押したときだけ、ゲームのフォルダーに、「先に読み込む部品（任意）」に書いたファイルを追加します。
+* **サブスクライブを解除しても、これらのファイルは消えません。** 「MODを外すとき」を参照してください。
 * ほかに、設定（ModsSettings）、ログ（Logs）、起動時間の記録・ログの控え・報告用の zip（ModsData/FasterStartup）を書き込みます。インターネットへは何も送りません。
 
 ## セーブ、ほかのMOD、ゲームの更新
@@ -134,10 +156,10 @@ Uses Harmony by Andreas Pardeike (MIT License, included).
 * ゲームのコードを置き換える前に、想定どおりかを確認します。ゲームの更新の後に合わなくなっていたら、その高速化は行わず、ゲーム本来の方法で動きます。
 
 ## MODを外すとき
-1. オプション > Faster Startup – Installer の「削除」を押します。
+1. オプション > Faster Startup – Installer の「削除」を押します。「先に読み込む部品」も一緒に削除されます。
 2. サブスクライブを解除します。
 
-先に解除してしまったときは、オプション > Faster Startup の「Faster Startup を削除」を押すか、「インストール先のフォルダーを開く」で場所を確かめ、ゲームを終了してから FasterStartup フォルダーを削除してください。
+先に解除してしまったときは、オプション > Faster Startup の「Faster Startup を削除」を押すか、「インストール先のフォルダーを開く」で場所を確かめ、ゲームを終了してから FasterStartup フォルダーを削除してください。「先に読み込む部品」を入れていたときは、Cities2.exe と同じフォルダーにある winhttp.dll、doorstop_config.ini、FasterStartup フォルダーも削除してください。
 
 ## AIの利用について
 このMODはAI（AnthropicのClaude）の支援を受けて作成しました。英語の文章（この説明文と、ゲーム内の英語の表示）はAIで作成しています。
@@ -146,11 +168,11 @@ Uses Harmony by Andreas Pardeike (MIT License, included).
 https://github.com/nekonekoinu/FasterStartup （日本語でも英語でも大丈夫です）。オプションの「不具合を報告する」を押すと、ログをまとめた zip を作り（Windowsのユーザー名、Steam ID、メールアドレス、パソコンの名前は取り除きます）、報告ページを開きます。zip は自分で添付してください。自動では何も送りません。アイデアや質問は「要望を送る」からどうぞ。
 
 ## クレジット
-Andreas Pardeikeさんの Harmony を使っています（MITライセンス。ライセンス文を同梱）。
+Andreas Pardeikeさんの Harmony を使っています（MITライセンス。ライセンス文を同梱）。先に読み込む部品には、NeighToolsの UnityDoorstop 4.5.0 を改変せずに使っています（LGPL 2.1。ライセンス文を同梱。ソース: https://github.com/NeighTools/UnityDoorstop ）。
 	</LongDescription>
 	<Thumbnail Value="Properties/Thumbnail.png" />
 	<Tag Value="Code Mod" />
-	<ModVersion Value="0.2.6-beta" />
+	<ModVersion Value="0.3.0-beta" />
 	<GameVersion Value="1.7.*" />
 	<ExternalLink Type="github" Url="https://github.com/nekonekoinu/FasterStartup" />
 	<ChangeLog>

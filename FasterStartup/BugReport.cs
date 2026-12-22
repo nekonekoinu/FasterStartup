@@ -121,6 +121,7 @@ namespace FasterStartup
                 AddLog(zip, cleaner, Path.Combine(data, "Logs", "session-1.log"), "FasterStartup-previous-start.log", notes);
                 AddLog(zip, cleaner, Path.Combine(data, "Logs", "session-2.log"), "FasterStartup-start-before.log", notes);
                 AddLog(zip, cleaner, Path.Combine(logs, "FasterStartup.Early.log"), "FasterStartup.Early.log", notes);
+                AddLog(zip, cleaner, Path.Combine(Path.GetTempPath(), "FasterStartup.Early.error.txt"), "FasterStartup.Early.error.txt", notes);
                 AddLog(zip, cleaner, Path.Combine(logs, "FasterStartupInstaller.log"), "FasterStartupInstaller.log", notes);
                 AddLog(zip, cleaner, Path.Combine(data, "startup_history.csv"), "startup_history.csv", notes);
                 AddLog(zip, cleaner, Path.Combine(settings, "FasterStartup", "FasterStartup.coc"), "settings-FasterStartup.txt", notes);

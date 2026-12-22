@@ -21,7 +21,7 @@ namespace FasterStartup
     /// </summary>
     public class Mod : IMod
     {
-        public const string Version = "0.2.6";
+        public const string Version = "0.3.0";
 
         internal static readonly ModLog Log = new ModLog(LogManager.GetLogger(nameof(FasterStartup)).SetShowsErrorsInUI(false));
 

@@ -15,7 +15,7 @@ body:
     attributes:
       label: Mod version / MODの版
       description: Shown in Options > Faster Startup – Installer. / オプション > Faster Startup – Installer に表示されます。
-      placeholder: "0.2.6"
+      placeholder: "0.3.0"
     validations:
       required: true
   - type: input

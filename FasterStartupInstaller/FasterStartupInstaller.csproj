@@ -6,7 +6,7 @@
     <TargetFramework>netstandard2.1</TargetFramework>
     <AssemblyName>FasterStartupInstaller</AssemblyName>
     <RootNamespace>FasterStartupInstaller</RootNamespace>
-    <Version>0.2.6</Version>
+    <Version>0.3.0</Version>
     <Nullable>disable</Nullable>
     <ImplicitUsings>disable</ImplicitUsings>
     <LangVersion>latest</LangVersion>
@@ -17,7 +17,7 @@
 
   <ItemGroup>
     <Compile Remove="bin\**;obj\**" />
-    <Compile Include="..\FasterStartup\LocalInstall.cs;..\FasterStartup\BugReport.cs" Link="%(Filename)%(Extension)" />
+    <Compile Include="..\FasterStartup\LocalInstall.cs;..\FasterStartup\BugReport.cs;..\FasterStartup\EarlyInstall.cs" Link="%(Filename)%(Extension)" />
   </ItemGroup>
 
   <ItemGroup>
@@ -29,10 +29,13 @@
 
   <Target Name="BundleLocalPart" AfterTargets="Build">
     <MSBuild Projects="..\FasterStartup\FasterStartup.csproj" Targets="Restore;Build" Properties="Configuration=$(Configuration)" />
+    <MSBuild Projects="..\FasterStartupEarly\FasterStartupEarly.csproj" Targets="Restore;Build" Properties="Configuration=$(Configuration)" />
     <PropertyGroup>
+      <EarlyPart>$(LOCALAPPDATA)\CS2ModsBuild\FasterStartupEarly\bin\$(Configuration)\netstandard2.1\</EarlyPart>
       <LocalPart>$(LOCALAPPDATA)\CS2ModsBuild\FasterStartup\bin\$(Configuration)\netstandard2.1\</LocalPart>
     </PropertyGroup>
     <Copy SourceFiles="$(LocalPart)FasterStartup.dll;$(LocalPart)0Harmony.dll" DestinationFolder="$(OutDir).local" />
+    <Copy SourceFiles="$(EarlyPart)FasterStartup.Early.dll;..\FasterStartupEarly\.doorstop\winhttp.dll;..\FasterStartupEarly\.doorstop\doorstop_config.ini;..\FasterStartupEarly\.doorstop\LICENSES.txt" DestinationFolder="$(OutDir).early" />
     <Copy SourceFiles="LICENSE;LICENSE-Harmony.txt" DestinationFolder="$(OutDir)" />
   </Target>
 

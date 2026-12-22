@@ -44,6 +44,16 @@ namespace FasterStartupInstaller
         private static Version s_Running;
         private static int s_Asked;
 
+        private static EarlyInstall s_Early;
+        private static string s_EarlySource;
+        private static Version s_EarlyBundled;
+        private static Version s_EarlyInstalled;
+        private static EarlyInstall.State s_EarlyState;
+        private static bool s_EarlyOurs;
+        private static bool s_EarlyRunning;
+        private static bool s_Wine;
+        private static int s_EarlyAsked;
+
         /// <summary>The version this mod carries; null if its own files are incomplete.</summary>
         public static Version Bundled { get; private set; }
 
@@ -83,7 +93,83 @@ namespace FasterStartupInstaller
             }
         }
 
-        public static bool CanInstall => Bundled != null && (Installed == null || Installed < Bundled);
+        public static bool CanInstall => Bundled != null && (Installed == null || Installed < Bundled || EarlyIsOld);
+
+        /// <summary>The early part: the same speed-up, started before the game from the folder of Cities2.exe. Optional.</summary>
+        public static string EarlyStatus
+        {
+            get
+            {
+                LookAtEarly();
+                if (s_Wine)
+                {
+                    return "EarlyWine";
+                }
+                switch (s_EarlyState)
+                {
+                    case EarlyInstall.State.Foreign:
+                        return "EarlyForeign";
+                    case EarlyInstall.State.Incomplete:
+                        return "EarlyIncomplete";
+                    case EarlyInstall.State.None:
+                        return s_EarlyRunning ? "EarlyRemoved" : "EarlyNone";
+                    default:
+                        return EarlyIsOld ? "EarlyOld" : s_EarlyRunning ? "EarlyActive" : "EarlyNextStart";
+                }
+            }
+        }
+
+        public static bool CanInstallEarly
+        {
+            get
+            {
+                LookAtEarly();
+                return !s_Wine && s_EarlyBundled != null && Installed != null &&
+                    (s_EarlyState == EarlyInstall.State.None || s_EarlyState == EarlyInstall.State.Incomplete || EarlyIsOld);
+            }
+        }
+
+        public static bool CanRemoveEarly
+        {
+            get
+            {
+                LookAtEarly();
+                return s_EarlyOurs;
+            }
+        }
+
+        private static bool EarlyIsOld
+        {
+            get
+            {
+                LookAtEarly();
+                return s_EarlyState == EarlyInstall.State.Complete && s_EarlyInstalled < s_EarlyBundled;
+            }
+        }
+
+        // The options page asks every frame; the files are looked at once a second.
+        private static void LookAtEarly()
+        {
+            int now = Environment.TickCount;
+            if (s_Early == null || (s_EarlyAsked != 0 && now - s_EarlyAsked <= 1000))
+            {
+                return;
+            }
+            s_EarlyAsked = now;
+            try
+            {
+                s_EarlyState = s_Early.Current;
+                s_EarlyInstalled = s_Early.InstalledVersion;
+                s_EarlyOurs = s_Early.HasOurs;
+            }
+            catch (Exception exception)
+            {
+                Log.Warn(exception, "The game's folder could not be read");
+                s_Early = null;
+                s_EarlyBundled = null;
+                s_EarlyOurs = false;
+            }
+        }
 
         public void OnLoad(UpdateSystem updateSystem)
         {
@@ -94,7 +180,10 @@ namespace FasterStartupInstaller
                 {
                     s_Source = Path.Combine(Path.GetDirectoryName(asset.path), ".local");
                     Bundled = LocalInstall.VersionOf(Path.Combine(s_Source, LocalInstall.MainFile));
+                    s_EarlySource = Path.Combine(Path.GetDirectoryName(asset.path), ".early");
+                    s_EarlyBundled = LocalInstall.VersionOf(Path.Combine(s_EarlySource, EarlyInstall.MainFile));
                 }
+                StartEarly();
 
                 BugReport.Use(Text(typeof(Mod).Assembly.GetName().Version), m => Log.Info(m), m => Log.Warn(m));
                 Setting = new FasterStartupInstallerSetting(this);
@@ -108,6 +197,57 @@ namespace FasterStartupInstaller
             catch (Exception exception)
             {
                 Log.Error(exception, "Failed to start");
+            }
+        }
+
+        private static void StartEarly()
+        {
+            try
+            {
+                s_Wine = EarlyInstall.IsWine();
+                s_EarlyRunning = AppDomain.CurrentDomain.GetAssemblies().Any(a => a.GetName().Name + ".dll" == EarlyInstall.MainFile);
+                s_Early = EarlyInstall.Here;
+                s_Early.CleanUp();
+                Log.Info($"Early part: {EarlyStatus}, installed {Text(s_EarlyInstalled)}");
+            }
+            catch (Exception exception)
+            {
+                Log.Warn(exception, "The early part cannot be installed here");
+                s_Early = null;
+                s_EarlyBundled = null;
+            }
+        }
+
+        public static void InstallEarly()
+        {
+            Run("Install the early part", () =>
+            {
+                s_Early.Install(s_EarlySource);
+                Log.Info($"Early part installed {Text(s_EarlyBundled)}");
+                Show(Message("EarlyInstalled"));
+            });
+        }
+
+        public static void RemoveEarly()
+        {
+            Run("Remove the early part", () =>
+            {
+                s_Early.Remove();
+                Log.Info("Early part removed");
+                Show(Message("EarlyRemovedNow"));
+            });
+        }
+
+        public static void OpenGameFolder()
+        {
+            try
+            {
+                EarlyInstall.Here.OpenFolder();
+            }
+            catch (Exception exception)
+            {
+                Log.Error(exception, "The game's folder could not be opened");
+                Show(Message("Failed", exception.Message));
             }
         }
 
@@ -128,6 +268,11 @@ namespace FasterStartupInstaller
             {
                 s_Local.Install(s_Source);
                 Log.Info($"Installed {Text(Bundled)}");
+                if (EarlyIsOld)
+                {
+                    s_Early.Install(s_EarlySource);   // the player has put it there: it is updated along with the rest
+                    Log.Info($"Early part updated to {Text(s_EarlyBundled)}");
+                }
                 Show(Message("Installed"));
             });
         }
@@ -136,6 +281,11 @@ namespace FasterStartupInstaller
         {
             Run("Remove", () =>
             {
+                if (CanRemoveEarly)
+                {
+                    s_Early.Remove();   // it does nothing without the rest
+                    Log.Info("Early part removed");
+                }
                 IReadOnlyList<string> left = s_Local.Remove();
                 Log.Info($"Removed{(left.Count > 0 ? "; left alone: " + string.Join(", ", left) : "")}");
                 Show(Message("Removed"));
@@ -166,7 +316,8 @@ namespace FasterStartupInstaller
                 Log.Error(exception, $"{what} failed");
                 Show(Message("Failed", exception.Message));
             }
-            s_Stamp = default;   // read the folder again
+            s_Stamp = default;   // read the folders again
+            s_EarlyAsked = 0;
             NotificationSystem.Pop(NoticeId);
         }
 

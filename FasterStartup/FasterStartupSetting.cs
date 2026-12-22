@@ -46,6 +46,13 @@ namespace FasterStartup
             {
                 try
                 {
+                    // Without this mod the early part does nothing, but nobody would find it there any more.
+                    EarlyInstall early = EarlyInstall.Here;
+                    if (early.HasOurs)
+                    {
+                        early.Remove();
+                        Mod.Log.Info("The early part is removed from the game's folder");
+                    }
                     IReadOnlyList<string> left = Local.Remove();
                     Mod.Log.Info($"Removed from the local mods{(left.Count > 0 ? "; left alone: " + string.Join(", ", left) : "")}");
                 }
@@ -155,15 +162,15 @@ namespace FasterStartup
             "Detailed timing (troubleshooting)",
             "Does not make anything faster. Also measures the parts of each phase, and records which files, code mods and prefabs were loaded, to compare starts (ModsData/FasterStartup; about 10 MB per start with 1,000 mods). Takes effect at the next start of the game.",
             "This start",
-            "Time from the start of the game until every mod was ready. Each start is added to ModsData/FasterStartup/startup_history.csv. When the connection to Paradox Mods is ready very early, the game loads the mods before Faster Startup. Such a start cannot be sped up and is marked here. Whether it happens differs from start to start.",
+            "Time from the start of the game until every mod was ready. Each start is added to ModsData/FasterStartup/startup_history.csv. When the connection to Paradox Mods is ready very early, the game loads the mods before Faster Startup. Such a start is not sped up and is marked here. Whether it happens differs from start to start. The early part (Options > Faster Startup – Installer) speeds up these starts too.",
             "Shorter waits between mods",
             "The game pauses for four frames after each mod it switches on; this makes it one. Off by default, because some mods might need the longer wait: turn it on only if every mod still loads properly, and check that before you save a city. Takes effect at the next start of the game.",
             "Remove Faster Startup",
-            "Deletes the files of this mod from the local Mods folder (Mods/FasterStartup). It stays active until you quit the game.",
+            "Deletes the files of this mod from the local Mods folder (Mods/FasterStartup), and the early part from the game's folder if it is installed. It stays active until you quit the game.",
             "Delete Faster Startup from the local Mods folder? From the next start on, the game loads mods at its own speed again.",
             "{TIME}, not sped up: the game loaded the mods first",
             "Open the install folder",
-            "Opens Mods/FasterStartup in File Explorer. If something is wrong and the buttons do not help, quit the game and delete the folder FasterStartup: that removes the speed-up completely.",
+            "Opens Mods/FasterStartup in File Explorer. If something is wrong and the buttons do not help, quit the game and delete the folder FasterStartup: that turns the speed-up off completely.",
             "Report a problem",
             "Makes a zip of the logs for a bug report and opens the report form on GitHub in your browser, with the mod and game versions filled in (a free GitHub account is needed). The zip holds the logs of this mod (this start and the two before it), your start times, the settings of this mod, the game's logs of loading mods and a list of your code mods. Your Windows user name, Steam ID, e-mail addresses and computer name are taken out. Nothing is sent automatically: look at the zip and attach it to the report yourself.",
             "Send a request",
@@ -182,15 +189,15 @@ namespace FasterStartup
             "詳しい計測（不具合の調査用）",
             "起動は速くなりません。各段階の内訳も計測し、読み込まれたファイル・コードMOD・プレハブを記録します。起動どうしの比較に使います（ModsData/FasterStartup。MODが1,000個ほどだと、起動1回につき約10MB）。次にゲームを起動したときから有効になります。",
             "今回の起動時間",
-            "ゲームの起動から、すべてのMODの準備が終わるまでの時間です。起動のたびに ModsData/FasterStartup/startup_history.csv へ記録します。Paradox Modsへの接続がとても早く終わると、ゲームがFaster Startupより先にMODを読み込みます。その起動は速くできないので、ここにそう表示します。起こるかどうかは、起動のたびに変わります。",
+            "ゲームの起動から、すべてのMODの準備が終わるまでの時間です。起動のたびに ModsData/FasterStartup/startup_history.csv へ記録します。Paradox Modsへの接続がとても早く終わると、ゲームがFaster Startupより先にMODを読み込みます。その起動は速くならないので、ここにそう表示します。起こるかどうかは、起動のたびに変わります。オプション > Faster Startup – Installer の「先に読み込む部品」を入れると、この起動も速くできます。",
             "MODごとの待ち時間を短縮",
             "ゲームは、MODを1つ有効にするたびに4フレーム待ちます。これを1フレームにします。長い待ち時間を必要とするMODがあるかもしれないので、既定ではオフです。オンにするときは、都市をセーブする前に、すべてのMODが正しく読み込まれているか確かめてください。次にゲームを起動したときから有効になります。",
             "Faster Startup を削除",
-            "ローカルのModsフォルダー（Mods/FasterStartup）から、このMODのファイルを削除します。ゲームを終了するまでは、有効なままです。",
+            "ローカルのModsフォルダー（Mods/FasterStartup）から、このMODのファイルを削除します。「先に読み込む部品」が入っていれば、ゲームのフォルダーからそれも削除します。ゲームを終了するまでは、有効なままです。",
             "Faster StartupをローカルのModsフォルダーから削除しますか？次の起動から、MODの読み込みはゲーム本来の速さに戻ります。",
             "{TIME}（ゲームが先にMODを読み込んだため、高速化なし）",
             "インストール先のフォルダーを開く",
-            "Mods/FasterStartup をエクスプローラーで開きます。不具合があり、ボタンでも解決しないときは、ゲームを終了してから FasterStartup フォルダーを削除してください。高速化を完全に取り除けます。",
+            "Mods/FasterStartup をエクスプローラーで開きます。不具合があり、ボタンでも解決しないときは、ゲームを終了してから FasterStartup フォルダーを削除してください。高速化は完全に止まります。",
             "不具合を報告する",
             "不具合の報告用に記録（ログ）をまとめた zip を作り、ブラウザーでGitHubの報告ページを開きます。MODとゲームの版は記入済みになります（GitHubの無料アカウントが必要です）。zip に入るのは、このMODの記録（今回と、その前の2回の起動）、起動時間の記録、このMODの設定、ゲームのMOD読み込みの記録、コードMODの一覧です。Windowsのユーザー名、Steam ID、メールアドレス、パソコンの名前は取り除きます。自動では何も送りません。zip の中身を確かめて、自分で報告に添付してください。",
             "要望を送る",
