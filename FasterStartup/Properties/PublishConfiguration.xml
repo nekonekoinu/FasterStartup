@@ -10,7 +10,7 @@
 **The more mods you use, the more time this mod saves when the game starts.** With 973 mods on one PC, the time until every mod was ready went from about 15 minutes to about 10, and to about 6 with one more option.
 
 ## You have to agree to add files to the game's folder
-Subscribing alone does not speed anything up. The game loads mods only after the slow part of its start, so the part that does the work has to be started before the game, from the game's own folder. Without it, this mod does nothing.
+Subscribing alone does not speed anything up. By the time the game loads a mod, much of the slow work is already over, so the part that does the work has to be started before the game, from the game's own folder. Without it, this mod does nothing.
 
 1. Subscribe and start the game once.
 2. Go to Options > Faster Startup and click "Install or update" (or click the notification in the main menu). It tells you what will be added and asks for your consent.
@@ -54,13 +54,13 @@ The PC and the mods:
 * 973 mods, 130 of them with code
 * 217,418 assets, 842 packages (.cok), 86 GB
 * AMD Ryzen 9 9950X3D, 128 GB of memory, NVMe SSD, Windows 11
-* Game version 1.7.0f1. Measured with versions 0.2.1 and 0.2.2 of this mod
+* Game version 1.7.0f1. Measured with versions 0.2.1 and 0.2.2 of this mod, the later starts with 0.2.5 to 0.4.0
 
 Your times depend on your mods and your PC.
 
 ## What it does
 * **Libraries of code mods:** the game searches every file of every mod once per library. The mod looks them up in an index.
-* **Registering files:** the game compares every file with every mod, and reads the package files one or two bytes at a time. The mod compares faster and reads in blocks.
+* **Registering files:** the game compares every file with every mod, and reads the table of contents of each package file one or two bytes at a time. The mod compares faster and reads in blocks.
 * **Waits between mods (off by default):** the game waits four frames after each mod it switches on. The mod can make it one.
 
 ## About "Shorter waits between mods"
@@ -70,11 +70,11 @@ This option saves a lot of time, but some mods might need the longer wait, so it
 * When you click "Install or update" and agree: the files listed above, in the game's own folder.
 * It never installs or updates anything on its own. After an update of this mod, a notification asks you to click the button again. You can turn the notification off.
 * **Unsubscribing does not delete these files.** See "Removing the mod".
-* It also writes its settings (ModsSettings), logs (Logs), and a table of your start times, copies of its log and the zips for problem reports (ModsData/FasterStartup). It sends nothing over the internet.
+* It also writes its settings (ModsSettings), logs (Logs), and a table of your start times, copies of its log and the zips for problem reports (ModsData/FasterStartup). If winhttp.dll is in use when you remove it, Windows cannot delete it, so it is moved to the Windows temporary folder. The mod sends nothing over the internet.
 
 ## Saves, other mods and game updates
-* It does not change saves, cities or the files of other mods. It only reads them faster.
-* Before it replaces any of the game's code, it checks that the code is what it expects. If that is not the case after a game update, the affected speed-up stays off and the game works the usual way.
+* It does not change saves, cities or the files of other mods.
+* It checks the parts of the game's code it relies on. If they no longer match after a game update, the affected speed-up stays off and the game works the usual way.
 
 ## Removing the mod
 1. Click "Remove" in Options > Faster Startup.
@@ -86,7 +86,7 @@ If you have already unsubscribed: quit the game and delete winhttp.dll, doorstop
 This mod was developed with the help of AI (Claude by Anthropic). The English texts, including this description and the English in-game texts, were written with AI.
 
 ## Bug reports and source code
-https://github.com/nekonekoinu/FasterStartup (English or Japanese). "Report a problem" on the options page makes a zip of the logs (without your Windows user name, Steam ID, e-mail addresses and computer name) and opens the report form. Attach the zip yourself: nothing is sent automatically. For ideas and questions there is "Send a request".
+https://github.com/nekonekoinu/FasterStartup (English or Japanese). "Report a problem" on the options page makes a zip of the logs, a list of your code mods and basic details of your PC (without your Windows user name, Steam ID, e-mail addresses and computer name) and opens the report form in your browser, with the versions of the game and the mod filled in. Attach the zip yourself: nothing is sent automatically. For ideas and questions there is "Send a request".
 
 ## Credits
 Uses Harmony by Andreas Pardeike (MIT License, included). It is started by UnityDoorstop 4.5.0 by NeighTools, unmodified (LGPL 2.1, license included, source: https://github.com/NeighTools/UnityDoorstop).
@@ -95,7 +95,7 @@ Uses Harmony by Andreas Pardeike (MIT License, included). It is started by Unity
 **MODが多いほど、ゲームの起動時間を短くできるMODです。** MOD 973個のパソコンでは、すべてのMODの準備が終わるまでの時間が、約15分から約10分に、オプションを1つ加えると約6分になりました。
 
 ## ゲームのフォルダーへのファイルの追加に、同意が必要です
-サブスクライブしただけでは、起動は速くなりません。MODは、起動の遅い部分が終わってから読み込まれます。そのため、起動を速くする部品は、ゲームのフォルダーに置いて、ゲーム本体より先に動かす必要があります。この部品がなければ、このMODは何もしません。
+サブスクライブしただけでは、起動は速くなりません。MODが読み込まれるころには、時間のかかる処理の多くが終わっています。そのため、起動を速くする部品は、ゲームのフォルダーに置いて、ゲーム本体より先に動かす必要があります。この部品がなければ、このMODは何もしません。
 
 1. サブスクライブして、ゲームを一度起動します。
 2. オプション > Faster Startup の「インストール・更新」を押します（メインメニューの通知をクリックしてもできます）。追加するものの説明が出るので、同意するときは「はい」を押してください。
@@ -118,7 +118,7 @@ Uses Harmony by Andreas Pardeike (MIT License, included). It is started by Unity
 
 次のような場合は、ほとんど変わりません。
 
-* **MODが少ない。** 100個くらいまでなら、縮むのは数分ではなく数秒から十数秒ほどとみられます（計測ではなく推定です）。
+* **MODが少ない。** 100個くらいまでなら、縮むのは数分ではなく、長くても数十秒ほどとみられます（計測ではなく推定です）。
 * **MODの読み込みが始まる前や、各MOD自身の準備に時間がかかっている。** この部分は短くできません。
 
 都市を読み込む時間、フレームレート、シミュレーションの速さは変わりません。
@@ -139,13 +139,13 @@ Uses Harmony by Andreas Pardeike (MIT License, included). It is started by Unity
 * MOD 973個（うちコードMOD 130個）
 * アセット 217,418個、パッケージ（.cok）842個、合計86GB
 * AMD Ryzen 9 9950X3D、メモリ128GB、NVMe SSD、Windows 11
-* ゲーム 1.7.0f1。このMODの版 0.2.1 と 0.2.2 で計測
+* ゲーム 1.7.0f1。このMODの版 0.2.1 と 0.2.2 で計測（その後の起動は 0.2.5〜0.4.0）
 
 時間は、使っているMODやパソコンによって変わります。
 
 ## できること
 * **コードMODのライブラリの確認:** ゲームは、ライブラリ1つごとに全MODの全ファイルを調べます。これを索引で引くようにします。
-* **ファイルの登録:** ゲームは、すべてのファイルをMODごとに照合し、パッケージを1〜2バイトずつ読みます。照合を速くし、まとめて読むようにします。
+* **ファイルの登録:** ゲームは、すべてのファイルをMODごとに照合し、パッケージの目次を1〜2バイトずつ読みます。照合を速くし、まとめて読むようにします。
 * **MODごとの待ち時間（既定ではオフ）:** ゲームは、MODを1つ有効にするたびに4フレーム待ちます。これを1フレームにできます。
 
 ## 「MODごとの待ち時間を短縮」について
@@ -155,11 +155,11 @@ Uses Harmony by Andreas Pardeike (MIT License, included). It is started by Unity
 * 「インストール・更新」を押して同意すると、上に書いたファイルをゲームのフォルダーに追加します。
 * 自動でインストールや更新をすることはありません。このMODが更新されると通知が出るので、もう一度ボタンを押してください。通知はオフにできます。
 * **サブスクライブを解除しても、これらのファイルは消えません。** 「MODを外すとき」を参照してください。
-* ほかに、設定（ModsSettings）、ログ（Logs）、起動時間の記録・ログの控え・報告用の zip（ModsData/FasterStartup）を書き込みます。インターネットへは何も送りません。
+* ほかに、設定（ModsSettings）、ログ（Logs）、起動時間の記録・ログの控え・報告用の zip（ModsData/FasterStartup）を書き込みます。使用中の winhttp.dll は Windows が削除できないので、「削除」を押すと Windows の一時フォルダーへ移します。インターネットへは何も送りません。
 
 ## セーブ、ほかのMOD、ゲームの更新
-* セーブや都市、ほかのMODのファイルは変更しません。速く読むだけです。
-* ゲームのコードを置き換える前に、想定どおりかを確認します。ゲームの更新の後に合わなくなっていたら、その高速化は行わず、ゲーム本来の方法で動きます。
+* セーブや都市、ほかのMODのファイルは変更しません。
+* 高速化に使うゲームのコードが、想定どおりかを確認します。ゲームの更新の後に合わなくなっていたら、その高速化は行わず、ゲーム本来の方法で動きます。
 
 ## MODを外すとき
 1. オプション > Faster Startup の「削除」を押します。
@@ -171,7 +171,7 @@ Uses Harmony by Andreas Pardeike (MIT License, included). It is started by Unity
 このMODはAI（AnthropicのClaude）の支援を受けて作成しました。英語の文章（この説明文と、ゲーム内の英語の表示）はAIで作成しています。
 
 ## 不具合の報告とソースコード
-https://github.com/nekonekoinu/FasterStartup （日本語でも英語でも大丈夫です）。オプションの「不具合を報告する」を押すと、ログをまとめた zip を作り（Windowsのユーザー名、Steam ID、メールアドレス、パソコンの名前は取り除きます）、報告ページを開きます。zip は自分で添付してください。自動では何も送りません。アイデアや質問は「要望を送る」からどうぞ。
+https://github.com/nekonekoinu/FasterStartup （日本語でも英語でも大丈夫です）。オプションの「不具合を報告する」を押すと、ログ、コードMODの一覧、パソコンの基本情報をまとめた zip を作り（Windowsのユーザー名、Steam ID、メールアドレス、パソコンの名前は取り除きます）、ゲームとこのMODの版を記入した報告ページをブラウザーで開きます。zip は自分で添付してください。自動では何も送りません。アイデアや質問は「要望を送る」からどうぞ。
 
 ## クレジット
 Andreas Pardeikeさんの Harmony を使っています（MITライセンス。ライセンス文を同梱）。ゲームより先に動かすために、NeighToolsの UnityDoorstop 4.5.0 を改変せずに使っています（LGPL 2.1。ライセンス文を同梱。ソース: https://github.com/NeighTools/UnityDoorstop ）。

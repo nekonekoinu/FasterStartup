@@ -22,18 +22,18 @@ One start each, from starting the game:
 
 (*) Measured with the speed-up turned off in the options, which is the same as not having it. The last start before the mod was installed took 16:36.
 
-973 mods (130 of them with code), 217,418 assets, 842 packages (.cok), 86 GB. AMD Ryzen 9 9950X3D, 128 GB of memory, NVMe SSD, Windows 11. Game version 1.7.0f1, versions 0.2.1 and 0.2.2 of this mod.
+973 mods (130 of them with code), 217,418 assets, 842 packages (.cok), 86 GB. AMD Ryzen 9 9950X3D, 128 GB of memory, NVMe SSD, Windows 11. Game version 1.7.0f1, versions 0.2.1 and 0.2.2 of this mod (later starts: 0.2.5 to 0.4.0).
 
 ## When it helps
 
 - **Many mods, many files, many code mods.** The game compares every file with every mod, and searches all files again for each library a code mod refers to. This work grows with the number of files *times* the number of mods or libraries, so the saving grows much faster than the number of mods.
-- **"Shorter waits between mods"** saves three frames per mod. The lower the frame rate while the mods are being switched on, the more time that is.
+- **"Shorter waits between mods"** saves three of the four frames of each wait: one per mod, and one per 128 prefabs. The lower the frame rate while the mods are being switched on, the more time that is.
 - With up to about a hundred mods, expect seconds rather than minutes (an estimate, not measured).
 - It does not shorten the start of the game itself, the mods' own preparations or the loading of a city, and it does not change the frame rate.
 
 ## Two parts
 
-The game loads mods only after the slow part of its start, and local mods are not reliably early enough either. So the speed-up is started before the game itself:
+By the time the game loads a mod, much of the slow work is already over, and local mods are not reliably early enough either. So the speed-up is started before the game itself:
 
 - **`FasterStartup`** is the mod on Paradox Mods: the options and the install button. It carries the other part in the folder `.early`, which the game skips. On its own it speeds up nothing.
 - **`FasterStartupEarly`** (`FasterStartup.Early.dll`) does the work. It is started by [UnityDoorstop](https://github.com/NeighTools/UnityDoorstop) 4.5.0 from the folder of `Cities2.exe`.
@@ -86,7 +86,7 @@ dotnet build -c Release FasterStartup
 
 ## Bug reports and requests
 
-In [Issues](https://github.com/nekonekoinu/FasterStartup/issues), in English or Japanese. "Report a problem" on the options page of either mod makes a zip of the logs without personal details and opens the form; nothing is sent automatically.
+In [Issues](https://github.com/nekonekoinu/FasterStartup/issues), in English or Japanese. "Report a problem" on the options page makes a zip of the logs, a list of your code mods and basic details of your PC, without your Windows user name, Steam ID, e-mail addresses and computer name, and opens the form; nothing is sent automatically.
 
 ## License
 
@@ -116,18 +116,18 @@ MODをたくさん使っているときの、Cities: Skylines II の起動時間
 
 ※ オプションで高速化をオフにして計測しました。入れていないときと同じ動きです。実際に入れる前の起動は16分36秒でした。
 
-MOD 973個（うちコードMOD 130個）、アセット 217,418個、パッケージ（.cok）842個、合計86GB。AMD Ryzen 9 9950X3D、メモリ128GB、NVMe SSD、Windows 11。ゲーム 1.7.0f1、このMODの版 0.2.1 と 0.2.2。
+MOD 973個（うちコードMOD 130個）、アセット 217,418個、パッケージ（.cok）842個、合計86GB。AMD Ryzen 9 9950X3D、メモリ128GB、NVMe SSD、Windows 11。ゲーム 1.7.0f1、このMODの版 0.2.1 と 0.2.2（その後の起動は 0.2.5〜0.4.0）。
 
 ## 効果が大きいとき
 
 - **MOD、ファイル、コードMODが多いとき。** ゲームは、すべてのファイルをMODごとに照合し、コードMODが参照するライブラリ1つごとに全ファイルを調べ直します。処理の量は「ファイルの数 × MODやライブラリの数」で増えるので、縮む時間もMODの数が増える以上の勢いで大きくなります。
-- **「MODごとの待ち時間を短縮」** は、MOD 1個につき3フレーム分を縮めます。MODを有効にしている間のフレームレートが低いほど、効果が大きくなります。
-- MODが100個くらいまでなら、縮むのは数分ではなく数秒から十数秒ほどとみられます（計測ではなく推定です）。
+- **「MODごとの待ち時間を短縮」** は、4フレームの待ちを、1回につき3フレーム縮めます。待ちはMOD 1個ごとと、プレハブ128個ごとにあります。MODを有効にしている間のフレームレートが低いほど、効果が大きくなります。
+- MODが100個くらいまでなら、縮むのは数分ではなく、長くても数十秒ほどとみられます（計測ではなく推定です）。
 - ゲーム自体の起動、各MOD自身の準備、都市の読み込みは短くなりません。フレームレートも変わりません。
 
 ## 2つの部分
 
-MODは、起動の遅い部分が終わってから読み込まれます。ローカルのMODも、確実に間に合うとは限りません。そのため、高速化の部品はゲーム本体より先に動かします。
+MODが読み込まれるころには、時間のかかる処理の多くが終わっています。ローカルのMODも、確実に間に合うとは限りません。そのため、高速化の部品はゲーム本体より先に動かします。
 
 - **`FasterStartup`**: Paradox Modsで配布するMODです。設定画面とインストールボタンの担当で、部品を、ゲームが読み飛ばす `.early` フォルダーに入れて持っています。これだけでは起動は速くなりません。
 - **`FasterStartupEarly`**（`FasterStartup.Early.dll`）: 起動を速くする部品です。`Cities2.exe` のあるフォルダーから、[UnityDoorstop](https://github.com/NeighTools/UnityDoorstop) 4.5.0 によって起動されます。
@@ -165,7 +165,7 @@ dotnet build -c Release FasterStartup
 
 ## 不具合の報告と要望
 
-[Issues](https://github.com/nekonekoinu/FasterStartup/issues) へどうぞ。日本語で書いて大丈夫です。どちらのMODのオプションにもある「不具合を報告する」を押すと、個人情報を除いたログの zip を作り、報告ページを開きます。自動では何も送りません。
+[Issues](https://github.com/nekonekoinu/FasterStartup/issues) へどうぞ。日本語で書いて大丈夫です。オプションの「不具合を報告する」を押すと、ログ、コードMODの一覧、パソコンの基本情報をまとめた zip を作り（Windowsのユーザー名、Steam ID、メールアドレス、パソコンの名前は取り除きます）、報告ページを開きます。自動では何も送りません。
 
 ## ライセンス
 
