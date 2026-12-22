@@ -41,15 +41,20 @@ It does not change how long a city takes to load, the frame rate or the simulati
 To see what it does for you: Options > Faster Startup shows how long this start took. Turn off "Speed up loading of mods" for one start to compare.
 
 ## Measured
-One PC, game version 1.7.0f1, 973 mods (130 of them with code), about 217,000 files. Minutes from starting the game, one start each:
+Time from starting the game, one start each:
 
 * **Without the speed-up:** main menu after 7:17, every mod ready after 14:56
-* **Default settings:** main menu after 2:41, every mod ready after 10:17 (version 0.2.1)
-* **With "Shorter waits between mods":** main menu after 2:24, every mod ready after 5:46 (version 0.2.2). Later starts took between 5:46 and 6:44
+* **Default settings:** main menu after 2:41, every mod ready after 10:17
+* **With "Shorter waits between mods":** main menu after 2:24, every mod ready after 5:46 (later starts: up to 6:44)
 
-Two starts before the mod was made took 16:36 and 15:44. Your times depend on your mods and your PC.
+The PC and the mods:
 
-When the connection to Paradox Mods is ready within the first few seconds, the game loads the mods in a different order (4 of 13 starts on this PC). The speed-up is in place then too, but how much time it saves at such a start has not been measured yet.
+* 973 mods, 130 of them with code
+* 217,418 assets, 842 packages (.cok), 86 GB
+* AMD Ryzen 9 9950X3D, 128 GB of memory, NVMe SSD, Windows 11
+* Game version 1.7.0f1. Measured with versions 0.2.1 and 0.2.2 of this mod
+
+Your times depend on your mods and your PC.
 
 ## What it does
 * **Libraries of code mods:** the game searches every file of every mod once per library. The mod looks them up in an index.
@@ -119,15 +124,20 @@ Uses Harmony by Andreas Pardeike (MIT License, included). It is started by Unity
 自分の環境での効果は、オプション > Faster Startup の「今回の起動時間」で分かります。「MODの読み込みを高速化」をオフにして一度起動すると、比べられます。
 
 ## 計測結果
-パソコン1台、ゲーム1.7.0f1、MOD 973個（うちコードMOD 130個）、約21万7千ファイル。ゲームを起動してからの時間で、それぞれ1回の計測です。
+ゲームを起動してからの時間です。それぞれ1回の計測です。
 
 * **高速化なし:** メインメニューまで7分17秒、すべてのMODの準備が終わるまで14分56秒
-* **既定の設定:** メインメニューまで2分41秒、すべてのMODの準備が終わるまで10分17秒（版 0.2.1）
-* **「MODごとの待ち時間を短縮」もオン:** メインメニューまで2分24秒、すべてのMODの準備が終わるまで5分46秒（版 0.2.2）。その後の起動は5分46秒〜6分44秒
+* **既定の設定:** メインメニューまで2分41秒、すべてのMODの準備が終わるまで10分17秒
+* **「MODごとの待ち時間を短縮」もオン:** メインメニューまで2分24秒、すべてのMODの準備が終わるまで5分46秒（その後の起動では最長6分44秒）
 
-このMODを作る前の2回の起動は、16分36秒と15分44秒でした。時間は、使っているMODやパソコンによって変わります。
+計測したパソコンとMOD:
 
-Paradox Modsへの接続が最初の数秒で終わると、ゲームは違う順番でMODを読み込みます（このパソコンでは13回中4回）。このときも高速化は間に合いますが、何分縮むかはまだ計測していません。
+* MOD 973個（うちコードMOD 130個）
+* アセット 217,418個、パッケージ（.cok）842個、合計86GB
+* AMD Ryzen 9 9950X3D、メモリ128GB、NVMe SSD、Windows 11
+* ゲーム 1.7.0f1。このMODの版 0.2.1 と 0.2.2 で計測
+
+時間は、使っているMODやパソコンによって変わります。
 
 ## できること
 * **コードMODのライブラリの確認:** ゲームは、ライブラリ1つごとに全MODの全ファイルを調べます。これを索引で引くようにします。

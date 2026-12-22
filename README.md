@@ -12,15 +12,15 @@ This mod was developed with the help of AI (Claude by Anthropic). The English te
 
 ## Measured
 
-One PC, game version 1.7.0f1, 973 mods (130 of them with code), about 217,000 files, one start each:
+One start each, from starting the game:
 
 | | Main menu after | Every mod ready after |
 |---|---|---|
 | Without the speed-up | 7:17 | 14:56 |
-| Default settings (0.2.1) | 2:41 | 10:17 |
-| With "Shorter waits between mods" (0.2.2) | 2:24 | 5:46 (5:46 to 6:44 at later starts) |
+| Default settings | 2:41 | 10:17 |
+| With "Shorter waits between mods" | 2:24 | 5:46 (later starts: up to 6:44) |
 
-Two starts before the mod was made took 16:36 and 15:44.
+973 mods (130 of them with code), 217,418 assets, 842 packages (.cok), 86 GB. AMD Ryzen 9 9950X3D, 128 GB of memory, NVMe SSD, Windows 11. Game version 1.7.0f1, versions 0.2.1 and 0.2.2 of this mod.
 
 ## When it helps
 
@@ -31,7 +31,7 @@ Two starts before the mod was made took 16:36 and 15:44.
 
 ## Two parts
 
-The game loads mods only after the slow part of its start, and local mods are not always early enough either (see below). So the speed-up is started before the game itself:
+The game loads mods only after the slow part of its start, and local mods are not reliably early enough either. So the speed-up is started before the game itself:
 
 - **`FasterStartup`** is the mod on Paradox Mods: the options and the install button. It carries the other part in the folder `.early`, which the game skips. On its own it speeds up nothing.
 - **`FasterStartupEarly`** (`FasterStartup.Early.dll`) does the work. It is started by [UnityDoorstop](https://github.com/NeighTools/UnityDoorstop) 4.5.0 from the folder of `Cities2.exe`.
@@ -42,10 +42,6 @@ The mod adds these files next to `Cities2.exe` only when the player presses "Ins
 - To turn it off by hand, delete `winhttp.dll`.
 - It patches nothing until Unity has loaded the first scene. It does nothing for one start after two in a row that did not reach the main menu (`ModsData/FasterStartup/early_unfinished_starts.txt`), and nothing at all once the mod was missing at three starts in a row (`starts_without_mod.txt`), for example after unsubscribing.
 - Its log is `Logs/FasterStartup.Early.log`; the last three are kept in `ModsData/FasterStartup/Logs`.
-
-### Why not a local mod
-
-After the login to Paradox Mods, `GameManager.RegisterPdxSdk` registers the mods of the playset. If the login and the synchronization are done within the first few seconds, the game waits for this registration before it loads any code mod, local ones included ("Preload Mods at boot" in `SceneFlow.log`). Otherwise it loads the local mods first and the playset later ("Defer Mods load"). A local mod is in time only for the second kind of start; on the PC measured above, 4 of 13 starts were of the first kind. `startup_history.csv` marks these starts with `(mods first)`. How much time the speed-up saves at such a start has not been measured yet.
 
 ## How it works
 
@@ -108,15 +104,15 @@ MODをたくさん使っているときの、Cities: Skylines II の起動時間
 
 ## 計測結果
 
-パソコン1台、ゲーム1.7.0f1、MOD 973個（うちコードMOD 130個）、約21万7千ファイル。それぞれ1回の計測です。
+ゲームを起動してからの時間です。それぞれ1回の計測です。
 
 | | メインメニューまで | すべてのMODの準備が終わるまで |
 |---|---|---|
 | 高速化なし | 7分17秒 | 14分56秒 |
-| 既定の設定（0.2.1） | 2分41秒 | 10分17秒 |
-| 「MODごとの待ち時間を短縮」もオン（0.2.2） | 2分24秒 | 5分46秒（その後の起動は5分46秒〜6分44秒） |
+| 既定の設定 | 2分41秒 | 10分17秒 |
+| 「MODごとの待ち時間を短縮」もオン | 2分24秒 | 5分46秒（その後の起動では最長6分44秒） |
 
-このMODを作る前の2回の起動は、16分36秒と15分44秒でした。
+MOD 973個（うちコードMOD 130個）、アセット 217,418個、パッケージ（.cok）842個、合計86GB。AMD Ryzen 9 9950X3D、メモリ128GB、NVMe SSD、Windows 11。ゲーム 1.7.0f1、このMODの版 0.2.1 と 0.2.2。
 
 ## 効果が大きいとき
 
@@ -127,7 +123,7 @@ MODをたくさん使っているときの、Cities: Skylines II の起動時間
 
 ## 2つの部分
 
-MODは、起動の遅い部分が終わってから読み込まれます。ローカルのMODも、いつも間に合うわけではありません（下を参照）。そのため、高速化の部品はゲーム本体より先に動かします。
+MODは、起動の遅い部分が終わってから読み込まれます。ローカルのMODも、確実に間に合うとは限りません。そのため、高速化の部品はゲーム本体より先に動かします。
 
 - **`FasterStartup`**: Paradox Modsで配布するMODです。設定画面とインストールボタンの担当で、部品を、ゲームが読み飛ばす `.early` フォルダーに入れて持っています。これだけでは起動は速くなりません。
 - **`FasterStartupEarly`**（`FasterStartup.Early.dll`）: 起動を速くする部品です。`Cities2.exe` のあるフォルダーから、[UnityDoorstop](https://github.com/NeighTools/UnityDoorstop) 4.5.0 によって起動されます。
@@ -138,10 +134,6 @@ MODは、起動の遅い部分が終わってから読み込まれます。ロ�
 - 手作業で止めるには、`winhttp.dll` を削除します。
 - Unityが最初の画面を読み込むまで、何も置き換えません。起動が2回続けてメインメニューまで届かなかった後の1回は、何もしません（`ModsData/FasterStartup/early_unfinished_starts.txt`）。サブスクライブを解除したときなど、MODのない起動が3回続いた後も、何もしなくなります（`starts_without_mod.txt`）。
 - ログは `Logs/FasterStartup.Early.log` です。3回分の控えが `ModsData/FasterStartup/Logs` に残ります。
-
-### ローカルのMODにしない理由
-
-ゲームは、Paradox Modsへのログインの後に、プレイセットのMODを登録します（`GameManager.RegisterPdxSdk`）。ログインと同期が最初の数秒で終わると、ローカルのものを含むコードMODを読み込む前に、この登録が終わるのを待ちます（`SceneFlow.log` の「Preload Mods at boot」）。間に合わなければ、先にローカルのMODを読み込み、プレイセットは後で登録します（「Defer Mods load」）。ローカルのMODで間に合うのは後者だけです。上の計測をしたパソコンでは、13回中4回が前者でした。`startup_history.csv` では、前者の起動に `(mods first)` と付きます。前者の起動が何分縮むかは、まだ計測していません。
 
 ## 仕組み
 
