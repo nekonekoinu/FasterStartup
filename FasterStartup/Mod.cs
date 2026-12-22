@@ -21,13 +21,22 @@ namespace FasterStartup
     /// </summary>
     public class Mod : IMod
     {
-        public const string Version = "0.2.4";
+        public const string Version = "0.2.5";
 
         public static readonly ILog Log = LogManager.GetLogger(nameof(FasterStartup)).SetShowsErrorsInUI(false);
 
         public static FasterStartupSetting Setting { get; private set; }
 
         private Harmony m_Harmony;
+
+        /// <summary>
+        /// The state of the same speed-up put in place before the game, by something started ahead of it (see
+        /// StartupTimer.TooLate for why that helps); null without.
+        /// </summary>
+        private static Func<string> Early => AppDomain.CurrentDomain.GetData("FasterStartup.Early") as Func<string>;
+
+        /// <summary>What is really in place, for the records.</summary>
+        public static string State => Early == null || Early() == "off" ? LookupPatches.State : "early " + Early();
 
         public void OnLoad(UpdateSystem updateSystem)
         {
@@ -41,7 +50,11 @@ namespace FasterStartup
                 Log.Info($"OnLoad v{Version}, speed-up {(Setting.Enabled ? "on" : "off")}, detailed timing {(Setting.DetailedTiming ? "on" : "off")}");
 
                 m_Harmony = new Harmony("nekonekoinu.FasterStartup");
-                if (Setting.Enabled)
+                if (Early != null && Early() != "off")
+                {
+                    Log.Info($"The speed-up was in place before the mods: {Early()}");
+                }
+                else if (Setting.Enabled)
                 {
                     LookupPatches.Apply(m_Harmony);
                 }

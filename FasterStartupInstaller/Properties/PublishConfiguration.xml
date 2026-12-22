@@ -150,7 +150,7 @@ Andreas Pardeikeさんの Harmony を使っています（MITライセンス。�
 	</LongDescription>
 	<Thumbnail Value="Properties/Thumbnail.png" />
 	<Tag Value="Code Mod" />
-	<ModVersion Value="0.2.4-beta" />
+	<ModVersion Value="0.2.5-beta" />
 	<GameVersion Value="1.7.*" />
 	<ExternalLink Type="github" Url="https://github.com/nekonekoinu/FasterStartup" />
 	<ChangeLog>

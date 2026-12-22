@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.IO;
 using System.Reflection;
 using System.Reflection.Emit;
@@ -95,6 +96,7 @@ namespace FasterStartup
 
         private static bool s_ExistsPatched;
 
+        private static long s_Start;
         private static int s_Queries;
         private static int s_Found;
         private static int s_ReplacedCalls;
@@ -168,13 +170,14 @@ namespace FasterStartup
         private static void ResolvePrefix()
         {
             Reset();
+            s_Start = Stopwatch.GetTimestamp();
             s_Active = !s_Failed;
         }
 
         private static void ResolveFinalizer()
         {
             s_Active = false;
-            Mod.Log.Info($"References of the code mods resolved: {s_Queries} lookups, {s_Found} found");
+            Mod.Log.Info($"References of the code mods resolved: {s_Queries} lookups, {s_Found} found, {(double)(Stopwatch.GetTimestamp() - s_Start) / Stopwatch.Frequency:F2} s");
             Reset();
         }
 

@@ -71,8 +71,9 @@ namespace FasterStartup
         /// </summary>
         public static void TooLate()
         {
-            IsTooLate = s_Written = true;
-            Mod.Log.Info("The game registered the mods of the playset before it loaded this one: this start could not be sped up");
+            s_Written = true;
+            IsTooLate = !Mod.State.StartsWith("early");
+            Mod.Log.Info($"The game registered the mods of the playset before it loaded this one: {(IsTooLate ? "this start could not be sped up" : "only the speed-up put in place before the mods helped")}");
             GameManager.instance.onGameLoadingComplete += OnFirstLoadingComplete;
         }
 
@@ -88,8 +89,8 @@ namespace FasterStartup
                 double total = (DateTime.Now - s_ProcessStart).TotalSeconds;
                 Summary = Text(total);
                 Mod.Log.Info($"Main menu, all mods ready: {total:F1} s after the start of the game");
-                Append(string.Format(CultureInfo.InvariantCulture, "{0:yyyy-MM-dd HH:mm:ss},{1},{2},too late,,,,,{3:F1},,,,",
-                    s_ProcessStart, Game.Version.current.shortVersion, Mod.Version, total));
+                Append(string.Format(CultureInfo.InvariantCulture, "{0:yyyy-MM-dd HH:mm:ss},{1},{2},{3},,,,,{4:F1},,,,",
+                    s_ProcessStart, Game.Version.current.shortVersion, Mod.Version, IsTooLate ? "too late" : Mod.State + " (mods first)", total));
             }
             catch (Exception exception)
             {
@@ -135,7 +136,7 @@ namespace FasterStartup
 
         public static void ModsStarted()
         {
-            if (IsTooLate && Summary == "-")
+            if (s_Written && Summary == "-")
             {
                 // The game had only got as far as adding the database: its files are registered now, in time after all.
                 IsTooLate = s_Written = false;

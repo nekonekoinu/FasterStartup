@@ -6,7 +6,7 @@
     <TargetFramework>netstandard2.1</TargetFramework>
     <AssemblyName>FasterStartupInstaller</AssemblyName>
     <RootNamespace>FasterStartupInstaller</RootNamespace>
-    <Version>0.2.4</Version>
+    <Version>0.2.5</Version>
     <Nullable>disable</Nullable>
     <ImplicitUsings>disable</ImplicitUsings>
     <LangVersion>latest</LangVersion>

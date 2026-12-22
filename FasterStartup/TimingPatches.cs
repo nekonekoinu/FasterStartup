@@ -147,7 +147,7 @@ namespace FasterStartup
                 {
                     if (task.Status == TaskStatus.RanToCompletion)
                     {
-                        StartupTimer.ModsReady(__instance.GetActiveMods().Count, __instance.count, LookupPatches.State + (WaitPatches.Applied ? "+waits" : ""));
+                        StartupTimer.ModsReady(__instance.GetActiveMods().Count, __instance.count, Mod.State + (WaitPatches.Applied ? "+waits" : ""));
                         if (StartupTimer.Detailed)
                         {
                             StartupTimer.RecordState(__instance);
