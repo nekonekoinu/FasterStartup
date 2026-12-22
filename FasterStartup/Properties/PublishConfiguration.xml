@@ -1,6 +1,6 @@
 <Publish>
 	<!--Before the first publish: the GitHub repository must exist (the description links to it).-->
-	<ModId Value="" />
+	<ModId Value="173432" />
 	<DisplayName Value="Faster Startup (Beta)" />
 	<ShortDescription Value="Shortens the start of the game with many mods: from 15 minutes to 10 with 973 mods, or about 6 with an extra option. Works only after you click Install and agree to add files to the game's folder." />
 	<LongDescription>

@@ -2,7 +2,7 @@
 
 A code mod for Cities: Skylines II that shortens the start of the game when you use many mods.
 
-**Status: public beta** (game version 1.7). Paradox Mods: (link after publishing)
+**Status: public beta** (game version 1.7). Paradox Mods: [Faster Startup](https://mods.paradoxplaza.com/mods/173432/Windows)
 
 日本語の説明は[下](#日本語)にあります。
 
@@ -98,7 +98,7 @@ MIT, see [LICENSE](LICENSE). Includes Harmony by Andreas Pardeike, also under th
 
 MODをたくさん使っているときの、Cities: Skylines II の起動時間を短くするコードMODです。
 
-**公開β版です**（ゲーム 1.7 対応）。Paradox Mods: （公開後にリンクを追加）
+**公開β版です**（ゲーム 1.7 対応）。Paradox Mods: [Faster Startup](https://mods.paradoxplaza.com/mods/173432/Windows)
 
 ## AIの利用について
 
