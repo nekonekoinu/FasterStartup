@@ -177,6 +177,7 @@ https://github.com/nekonekoinu/FasterStartup （日本語でも英語でも大�
 Andreas Pardeikeさんの Harmony を使っています（MITライセンス。ライセンス文を同梱）。ゲームより先に動かすために、NeighToolsの UnityDoorstop 4.5.0 を改変せずに使っています（LGPL 2.1。ライセンス文を同梱。ソース: https://github.com/NeighTools/UnityDoorstop ）。
 	</LongDescription>
 	<Thumbnail Value="Properties/Thumbnail.png" />
+	<Screenshot Value="Properties/Options_en.jpg" />
 	<Tag Value="Code Mod" />
 	<ModVersion Value="0.4.0-beta" />
 	<GameVersion Value="1.7.*" />
