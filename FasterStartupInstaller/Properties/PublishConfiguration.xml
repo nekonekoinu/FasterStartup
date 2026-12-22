@@ -31,7 +31,7 @@ You will hardly notice it if:
 
 It does not change how long a city takes to load, the frame rate or the simulation speed.
 
-**Some starts cannot be sped up.** If the connection to Paradox Mods is ready within the first few seconds, the game goes through the mods before it loads Faster Startup. This is up to the game and differs from start to start: on the PC measured below it was 2 of 9 starts, and it may be more or fewer on yours. Such a start takes as long as without the mod, and Options > Faster Startup says so.
+**Some starts cannot be sped up.** If the connection to Paradox Mods is ready within the first few seconds, the game goes through the mods before it loads Faster Startup. This is up to the game and differs from start to start: on the PC measured below it was 4 of 13 starts, and it may be more or fewer on yours. Such a start takes as long as without the mod, and Options > Faster Startup says so.
 
 To see what it does for you: Options > Faster Startup shows how long this start took. Turn off "Speed up loading of mods" for one start to compare.
 
@@ -102,7 +102,7 @@ Uses Harmony by Andreas Pardeike (MIT License, included).
 
 都市を読み込む時間、フレームレート、シミュレーションの速さは変わりません。
 
-**高速化できない起動もあります。** Paradox Modsへの接続が最初の数秒で終わると、ゲームはFaster Startupを読み込む前に、MODの処理を始めます。これはゲーム側で決まり、起動のたびに変わります。下の計測をしたパソコンでは9回中2回でしたが、環境によって増減します。その起動にかかる時間はMODなしのときと同じで、オプション > Faster Startup にもそう表示されます。
+**高速化できない起動もあります。** Paradox Modsへの接続が最初の数秒で終わると、ゲームはFaster Startupを読み込む前に、MODの処理を始めます。これはゲーム側で決まり、起動のたびに変わります。下の計測をしたパソコンでは13回中4回でしたが、環境によって増減します。その起動にかかる時間はMODなしのときと同じで、オプション > Faster Startup にもそう表示されます。
 
 自分の環境での効果は、オプション > Faster Startup の「今回の起動時間」で分かります。「MODの読み込みを高速化」をオフにして一度起動すると、比べられます。
 

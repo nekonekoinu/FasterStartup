@@ -38,7 +38,7 @@ The game loads mods from Paradox Mods only after the slow part of its start. Loc
 
 ## Starts that cannot be sped up
 
-After the login to Paradox Mods, `GameManager.RegisterPdxSdk` registers the mods of the playset. If the login and the synchronization are done within the first few seconds, the game waits for this registration before it loads any code mod, local ones included ("Preload Mods at boot" in `SceneFlow.log`). Otherwise it loads the local mods first and the playset later ("Defer Mods load"). Only the second kind of start can be sped up. On the PC measured above, 2 of 9 starts were of the first kind. The options page says so, and `startup_history.csv` marks these starts as `too late`.
+After the login to Paradox Mods, `GameManager.RegisterPdxSdk` registers the mods of the playset. If the login and the synchronization are done within the first few seconds, the game waits for this registration before it loads any code mod, local ones included ("Preload Mods at boot" in `SceneFlow.log`). Otherwise it loads the local mods first and the playset later ("Defer Mods load"). Only the second kind of start can be sped up. On the PC measured above, 4 of 13 starts were of the first kind. The options page says so, and `startup_history.csv` marks these starts as `too late`.
 
 ## How it works
 
@@ -124,7 +124,7 @@ Paradox ModsのMODは、起動の遅い部分が終わってから読み込ま�
 
 ## 高速化できない起動
 
-ゲームは、Paradox Modsへのログインの後に、プレイセットのMODを登録します（`GameManager.RegisterPdxSdk`）。ログインと同期が最初の数秒で終わると、ローカルのものを含むコードMODを読み込む前に、この登録が終わるのを待ちます（`SceneFlow.log` の「Preload Mods at boot」）。間に合わなければ、先にローカルのMODを読み込み、プレイセットは後で登録します（「Defer Mods load」）。高速化できるのは後者だけです。上の計測をしたパソコンでは、9回中2回が前者でした。その場合はオプションに表示され、`startup_history.csv` に `too late` と記録されます。
+ゲームは、Paradox Modsへのログインの後に、プレイセットのMODを登録します（`GameManager.RegisterPdxSdk`）。ログインと同期が最初の数秒で終わると、ローカルのものを含むコードMODを読み込む前に、この登録が終わるのを待ちます（`SceneFlow.log` の「Preload Mods at boot」）。間に合わなければ、先にローカルのMODを読み込み、プレイセットは後で登録します（「Defer Mods load」）。高速化できるのは後者だけです。上の計測をしたパソコンでは、13回中4回が前者でした。その場合はオプションに表示され、`startup_history.csv` に `too late` と記録されます。
 
 ## 仕組み
 
