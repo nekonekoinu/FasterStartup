@@ -2,3 +2,5 @@
 *.png binary
 *.jpg binary
 *.dll binary
+# Shipped as they are.
+FasterStartupEarly/.doorstop/* -text

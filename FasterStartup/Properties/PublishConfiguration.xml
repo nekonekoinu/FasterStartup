@@ -2,7 +2,7 @@
 	<!--Before the first publish: the GitHub repository must exist (the description links to it).-->
 	<ModId Value="" />
 	<DisplayName Value="Faster Startup (Beta)" />
-	<ShortDescription Value="Shortens the start of the game when you use many mods. With 973 mods on one PC: from 15 minutes to 10, or to about 6 with an extra option. Works only after you agree to add files to the game's own folder (one click in the options)." />
+	<ShortDescription Value="Shortens the start of the game with many mods: from 15 minutes to 10 with 973 mods, or about 6 with an extra option. Works only after you click Install and agree to add files to the game's folder." />
 	<LongDescription>
 日本語の説明は、英語の説明の後にあります（Japanese description below）。
 
