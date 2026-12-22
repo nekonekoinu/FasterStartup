@@ -6,6 +6,7 @@ using System.IO;
 using System.Linq;
 using System.Runtime.InteropServices;
 using System.Text;
+using System.Threading;
 
 using Colossal.IO.AssetDatabase;
 using Colossal.PSI.Environment;
@@ -48,11 +49,15 @@ namespace FasterStartup
         private static readonly Dictionary<string, Part> s_Parts = new Dictionary<string, Part>();
         private static readonly DateTime s_ProcessStart = Process.GetCurrentProcess().StartTime;
 
+        /// <summary>Set by the first use of this class, before the mods.</summary>
+        private static readonly int s_MainThread = Thread.CurrentThread.ManagedThreadId;
+
         private static DateTime s_ModsStart;
         private static DateTime s_ActivationStart;
         private static int s_ModsStartFrame;
         private static int s_ModsStartCollections;
         private static bool s_Written;
+        private static Action<double> s_AtMenu;
 
         public static bool Detailed;
 
@@ -61,36 +66,22 @@ namespace FasterStartup
 
         public static string Summary { get; private set; } = "-";
 
-        /// <summary>The game was faster than this mod (see TooLate).</summary>
-        public static bool IsTooLate { get; private set; }
-
         /// <summary>
         /// When the connection to Paradox Mods is ready within the first seconds, the game registers the mods of the
-        /// playset before it loads any code mod, local ones included. The slow part is over by then; all that is left
-        /// to do is to say so. Nothing after that counts as the start any more.
+        /// playset before it loads any code mod, and switches them on on its way to the main menu. Then the menu is
+        /// where the start ends. Otherwise the mods come later, and the start ends when the last one is ready.
         /// </summary>
-        public static void TooLate()
+        public static void FirstLoadingComplete(GameMode mode)
         {
-            s_Written = true;
-            IsTooLate = !Mod.State.StartsWith("early");
-            Mod.Log.Info($"The game registered the mods of the playset before it loaded this one: {(IsTooLate ? "this start could not be sped up" : "only the speed-up put in place before the mods helped")}");
-            GameManager.instance.onGameLoadingComplete += OnFirstLoadingComplete;
-        }
-
-        private static void OnFirstLoadingComplete(Colossal.Serialization.Entities.Purpose purpose, GameMode mode)
-        {
-            GameManager.instance.onGameLoadingComplete -= OnFirstLoadingComplete;
-            if (mode != GameMode.MainMenu)
+            Action<double> atMenu = s_AtMenu;
+            s_AtMenu = null;
+            if (atMenu == null || mode != GameMode.MainMenu)
             {
                 return;   // straight into a city: the time would include loading it
             }
             try
             {
-                double total = (DateTime.Now - s_ProcessStart).TotalSeconds;
-                Summary = Text(total);
-                Mod.Log.Info($"Main menu, all mods ready: {total:F1} s after the start of the game");
-                Append(string.Format(CultureInfo.InvariantCulture, "{0:yyyy-MM-dd HH:mm:ss},{1},{2},{3},,,,,{4:F1},,,,",
-                    s_ProcessStart, Game.Version.current.shortVersion, Mod.Version, IsTooLate ? "too late" : Mod.State + " (mods first)", total));
+                atMenu((DateTime.Now - s_ProcessStart).TotalSeconds);
             }
             catch (Exception exception)
             {
@@ -103,7 +94,7 @@ namespace FasterStartup
             return $"{(int)seconds / 60}:{(int)seconds % 60:00}";
         }
 
-        private static string Folder => Path.Combine(EnvPath.kUserDataPath, "ModsData", nameof(FasterStartup));
+        private static string Folder => Shared.DataFolder(EnvPath.kUserDataPath);
 
         private static void Append(string row)
         {
@@ -136,17 +127,17 @@ namespace FasterStartup
 
         public static void ModsStarted()
         {
-            if (s_Written && Summary == "-")
-            {
-                // The game had only got as far as adding the database: its files are registered now, in time after all.
-                IsTooLate = s_Written = false;
-                GameManager.instance.onGameLoadingComplete -= OnFirstLoadingComplete;
-            }
             Loading = !s_Written;
             s_ModsStart = DateTime.Now;
             s_ActivationStart = default;
-            s_ModsStartFrame = Time.frameCount;
+            s_ModsStartFrame = Frame();
             s_ModsStartCollections = GC.CollectionCount(0);
+        }
+
+        /// <summary>-1 on another thread, where the game registers the mods if it does so before anything else.</summary>
+        private static int Frame()
+        {
+            return Thread.CurrentThread.ManagedThreadId == s_MainThread ? Time.frameCount : -1;
         }
 
         /// <summary>The files of every mod are registered; from here on the mods are switched on one by one.</summary>
@@ -163,8 +154,8 @@ namespace FasterStartup
             Loading = false;
         }
 
-        /// <summary>Runs on the main thread, once every mod of the playset is active.</summary>
-        public static void ModsReady(int mods, int files, string speedup)
+        /// <summary>The game is done with the mods of the playset.</summary>
+        public static void ModsReady(ParadoxModsDataSource source, string speedup)
         {
             if (s_Written)
             {
@@ -173,12 +164,25 @@ namespace FasterStartup
             s_Written = true;
 
             DateTime now = DateTime.Now;
-            double total = (now - s_ProcessStart).TotalSeconds;
-            double loading = (now - s_ModsStart).TotalSeconds;
-            double registering = s_ActivationStart == default ? loading : (s_ActivationStart - s_ModsStart).TotalSeconds;
+            double before = (s_ModsStart - s_ProcessStart).TotalSeconds;
+            double registering = ((s_ActivationStart == default ? now : s_ActivationStart) - s_ModsStart).TotalSeconds;
+            string frames = s_ModsStartFrame < 0 ? "" : $", {Frame() - s_ModsStartFrame} frames";
+            if (Calls("InitializeMods") > 0)
+            {
+                Write(source, speedup, before, registering, (now - s_ProcessStart).TotalSeconds, frames);
+                return;
+            }
+            Mod.Log.Info($"The game registered the mods of the playset before it loaded any: {registering:F1} s, {before:F1} s after the start of the game");
+            s_AtMenu = total => Write(source, speedup + " (mods first)", before, registering, total, "");
+        }
+
+        private static void Write(ParadoxModsDataSource source, string speedup, double before, double registering, double total, string frames)
+        {
+            int mods = source.GetActiveMods().Count;
+            int files = source.count;
             Summary = Text(total);
             var report = new StringBuilder();
-            report.AppendLine($"All mods ready: {total:F1} s after the start of the game, {loading:F1} s of it for the mods of the playset ({mods} mods, {files} files, {Time.frameCount - s_ModsStartFrame} frames, {GC.CollectionCount(0) - s_ModsStartCollections} garbage collections); registering files took {registering:F1} s");
+            report.AppendLine($"All mods ready: {total:F1} s after the start of the game, {total - before:F1} s of it since it began with the mods of the playset ({mods} mods, {files} files{frames}, {GC.CollectionCount(0) - s_ModsStartCollections} garbage collections); registering files took {registering:F1} s");
             lock (s_Parts)
             {
                 foreach (KeyValuePair<string, Part> part in s_Parts.OrderByDescending(p => p.Value.Ticks))
@@ -190,17 +194,27 @@ namespace FasterStartup
 
             Append(string.Format(CultureInfo.InvariantCulture, "{0:yyyy-MM-dd HH:mm:ss},{1},{2},{3},{4},{5},{6:F1},{7:F1},{8:F1},{9:F1},{10:F2},{11:F2},{12:F2}",
                 s_ProcessStart, Game.Version.current.shortVersion, Mod.Version, speedup, mods, files,
-                total - loading, loading, total, registering, Get("ResolveModAssets"), Get("RegisterMods"), Get("InitializeMods")));
+                before, total - before, total, registering, Get("ResolveModAssets"), Get("RegisterMods"), Get("InitializeMods")));
             if (Detailed)
             {
                 File.WriteAllText(Path.Combine(Folder, $"startup_{s_ProcessStart:yyyyMMdd_HHmmss}_{speedup}.txt"), report.ToString());
+                try
+                {
+                    StateRecord.Write(Path.Combine(Folder, $"state_{s_ProcessStart:yyyyMMdd_HHmmss}.txt"), source);
+                }
+                catch (Exception exception)
+                {
+                    Mod.Log.Warn(exception, "What was loaded could not be recorded");
+                }
             }
         }
 
-        /// <summary>For comparing a start with the speed-up to one without it.</summary>
-        public static void RecordState(ParadoxModsDataSource source)
+        private static long Calls(string name)
         {
-            StateRecord.Write(Path.Combine(Folder, $"state_{s_ProcessStart:yyyyMMdd_HHmmss}.txt"), source);
+            lock (s_Parts)
+            {
+                return s_Parts.TryGetValue(name, out Part part) ? part.Calls : 0;
+            }
         }
 
         private static double Get(string name)

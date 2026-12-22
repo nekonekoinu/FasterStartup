@@ -23,7 +23,7 @@ body:
     id: mod-version
     attributes:
       label: Mod version / MOD の版
-      description: Shown in Options > Faster Startup – Installer. / オプション > Faster Startup – Installer に表示されます。
+      description: Shown in Options > Faster Startup. / オプション > Faster Startup に表示されます。
   - type: input
     id: game-version
     attributes:

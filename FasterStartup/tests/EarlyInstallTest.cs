@@ -1,5 +1,5 @@
-// EarlyInstall in a made-up game folder. Compiled together with EarlyInstall.cs and LocalInstall.cs; needs UnityEngine only to compile.
-// Arguments: the installer's .early folder.
+// EarlyInstall in a made-up game folder. Compiled together with EarlyInstall.cs; needs UnityEngine only to compile.
+// Arguments: the .early folder of the mod.
 using System;using System.Collections.Generic;using System.IO;using System.Linq;using System.Security.Cryptography;
 namespace FasterStartup{static class EarlyInstallTest{static int n,bad;static void Is(bool ok,string what){n++;if(!ok){bad++;Console.WriteLine("FAILED "+what);}}
 static string Snap(string d){return string.Join("\n",Directory.GetFileSystemEntries(d,"*",SearchOption.AllDirectories).OrderBy(x=>x,StringComparer.Ordinal).Select(f=>f.Substring(d.Length)+" "+(File.Exists(f)?BitConverter.ToString(MD5.Create().ComputeHash(File.ReadAllBytes(f))):"dir")));}
@@ -7,7 +7,7 @@ static bool Fails(Action a){try{a();return false;}catch(Exception){return true;}
 static int Main(string[] a){string src=a[0],root=Path.Combine(Path.GetTempPath(),"fs_early_"+Guid.NewGuid().ToString("N"));Directory.CreateDirectory(root);int temp0=Directory.GetFiles(Path.GetTempPath(),"FasterStartup-*.old").Length;
 try{int g=0;Func<string> game=()=>{var d=Path.Combine(root,"g"+g++);Directory.CreateDirectory(d+"/Cities2_Data/Managed");File.WriteAllText(d+"/Cities2.exe","exe");File.WriteAllText(d+"/UnityPlayer.dll","unity");File.WriteAllText(d+"/Cities2_Data/Managed/Game.dll","game");return d;};
  var d1=game();var s0=Snap(d1);var e=new EarlyInstall(d1);Is(e.Current==EarlyInstall.State.None&&!e.HasOurs,"nothing at first");e.Remove();Is(Snap(d1)==s0,"remove without install changes nothing");
- e.Install(src);Is(e.Current==EarlyInstall.State.Complete&&e.HasOurs,"installed: "+e.Current);Is(e.InstalledVersion==LocalInstall.VersionOf(src+"/"+EarlyInstall.MainFile),"version "+e.InstalledVersion);
+ e.Install(src);Is(e.Current==EarlyInstall.State.Complete&&e.HasOurs,"installed: "+e.Current);Is(e.InstalledVersion==EarlyInstall.VersionOf(src+"/"+EarlyInstall.MainFile),"version "+e.InstalledVersion);
  Is(Directory.GetFiles(d1,"*",SearchOption.AllDirectories).Length==3+4,"four files added, no leftovers");foreach(var f in new[]{"winhttp.dll","doorstop_config.ini"})Is(File.ReadAllBytes(d1+"/"+f).SequenceEqual(File.ReadAllBytes(src+"/"+f)),"content "+f);
  var s1=Snap(d1);e.Install(src);Is(Snap(d1)==s1,"install again: same result");e.Remove();Is(Snap(d1)==s0,"removed without a trace");
  // Another framework.

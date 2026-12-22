@@ -12,69 +12,102 @@ using HarmonyLib;
 
 namespace FasterStartup
 {
-    /// <summary>What the shared files know as the mod.</summary>
+    /// <summary>What the other files know as the mod.</summary>
     internal static class Mod
     {
-        public static readonly ILog Log = LogManager.GetLogger("FasterStartup.Early").SetShowsErrorsInUI(false);
+        public static readonly ModLog Log = new ModLog(LogManager.GetLogger("FasterStartup.Early").SetShowsErrorsInUI(false));
+
+        public static readonly string Version = typeof(Mod).Assembly.GetName().Version.ToString(3);
+
+        /// <summary>What is really in place, see Shared.</summary>
+        public static string State { get; internal set; } = Shared.Off;
     }
 
     /// <summary>
-    /// The lookups of the local mod Faster Startup, in place before the game registers the first mod. The local mod
-    /// asks for the state under this name and leaves out its own.
+    /// Shortens the start of the game with many mods. The game goes through every file of every mod again and again:
+    /// once per mod while it registers the files, and once per referenced library while it works out what the code
+    /// mods depend on. This gives the same answers from an index (LookupPatches).
+    ///
+    /// It has to be in place before the game looks at the first mod, which a mod cannot be for certain: when the
+    /// connection to Paradox Mods is ready early, the game registers the mods before it loads any code mod. So this is
+    /// started before the game (Entrypoint). The mod on Paradox Mods installs it and has its options.
     /// </summary>
     internal static class Early
     {
-        public const string StateName = "FasterStartup.Early";
+        private const int MaxUnfinished = 2;
+        private const int MaxWithoutMod = 3;
+
+        private static string s_CountFile;
 
         public static void Apply()
         {
-            string local = Path.Combine(EnvPath.kUserDataPath, "Mods", "FasterStartup", "FasterStartup.dll");
-            string settings = Path.Combine(EnvPath.kUserDataPath, "ModsSettings", "FasterStartup", "FasterStartup.coc");
-            string version = typeof(Early).Assembly.GetName().Version.ToString(3);
-            if (!File.Exists(local))
+            AppDomain.CurrentDomain.SetData(Shared.StateData, (Func<string>)(() => Mod.State));
+            AppDomain.CurrentDomain.SetData(Shared.TimeData, (Func<string>)(() => StartupTimer.Summary));
+
+            string userData = EnvPath.kUserDataPath;
+            if (!CountStartWithoutMod(Shared.StartsWithoutModFile(userData)))
             {
-                Mod.Log.Info($"v{version}: Faster Startup is not installed, nothing to do");
+                Mod.State = Shared.Orphaned;
+                Mod.Log.Info($"v{Mod.Version}: the mod Faster Startup was not loaded at the last {MaxWithoutMod} starts, nothing to do");
                 return;
             }
-            if (File.Exists(settings) && IsOff(File.ReadAllText(settings)))
+            if (!CountStart(Path.Combine(Shared.DataFolder(userData), "early_unfinished_starts.txt")))
             {
-                Mod.Log.Info($"v{version}: turned off in the options of Faster Startup");
+                Mod.State = Shared.Paused;
+                Mod.Log.Warn($"v{Mod.Version}: the last {MaxUnfinished} starts did not reach the main menu, so this one goes without; the next one tries again");
                 return;
             }
-            if (!CountStart())
+
+            string file = Shared.SettingsFile(userData);
+            string settings = File.Exists(file) ? File.ReadAllText(file) : "";
+            bool enabled = !Is(settings, "Enabled", false);
+            bool waits = enabled && Is(settings, "ShortenWaits", true);
+            bool detailed = Is(settings, "DetailedTiming", true);
+            Mod.Log.Info($"v{Mod.Version}, before the mods: speed-up {(enabled ? "on" : "turned off in the options")}, shorter waits {(waits ? "on" : "off")}, detailed timing {(detailed ? "on" : "off")}");
+
+            var harmony = new Harmony("nekonekoinu.FasterStartup");
+            if (enabled)
             {
-                Mod.Log.Warn($"v{version}: the last {MaxUnfinished} starts did not reach the main menu, so this one goes without; the next one tries again");
-                return;
+                LookupPatches.Apply(harmony);
             }
-            Mod.Log.Info($"v{version}: before the mods");
-            LookupPatches.Apply(new Harmony("nekonekoinu.FasterStartup.Early"));
-            AppDomain.CurrentDomain.SetData(StateName, (Func<string>)(() => LookupPatches.State));
+            Mod.State = enabled ? LookupPatches.State : Shared.Disabled;
+            if (waits)
+            {
+                WaitPatches.Apply(harmony);
+            }
+            TimingPatches.Apply(harmony, detailed);
         }
 
-        private const int MaxUnfinished = 2;
-
-        private static string s_CountFile;
+        /// <summary>See Shared.StartsWithoutModFile. Without the mod there is no button to remove this, so it stops by itself.</summary>
+        internal static bool CountStartWithoutMod(string file)
+        {
+            int count = ReadCount(file);
+            if (count >= MaxWithoutMod)
+            {
+                return false;
+            }
+            WriteCount(file, count + 1);
+            return true;
+        }
 
         /// <summary>
         /// Counts the starts that never got to the main menu. After two in a row (crashed, or closed by the player) one
         /// start goes without the speed-up, so a problem with it cannot keep the player out of the game.
         /// </summary>
-        private static bool CountStart()
+        private static bool CountStart(string file)
         {
             GameManager game = GameManager.instance;
             if (game == null)
             {
                 return true;   // no way to tell when the start is over
             }
-            string file = Path.Combine(EnvPath.kUserDataPath, "ModsData", "FasterStartup", "early_unfinished_starts.txt");
             int unfinished = ReadCount(file);
             if (unfinished >= MaxUnfinished)
             {
                 File.Delete(file);
                 return false;
             }
-            Directory.CreateDirectory(Path.GetDirectoryName(file));
-            File.WriteAllText(file, (unfinished + 1).ToString());
+            WriteCount(file, unfinished + 1);
             s_CountFile = file;
             game.onGameLoadingComplete += OnLoadingComplete;
             return true;
@@ -85,23 +118,30 @@ namespace FasterStartup
             return File.Exists(file) && int.TryParse(File.ReadAllText(file), out int count) ? count : 0;
         }
 
+        private static void WriteCount(string file, int count)
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(file));
+            File.WriteAllText(file, count.ToString());
+        }
+
         private static void OnLoadingComplete(Colossal.Serialization.Entities.Purpose purpose, GameMode mode)
         {
+            GameManager.instance.onGameLoadingComplete -= OnLoadingComplete;
             try
             {
-                GameManager.instance.onGameLoadingComplete -= OnLoadingComplete;
                 File.Delete(s_CountFile);
             }
             catch (Exception exception)
             {
                 Mod.Log.Warn(exception, "The start could not be marked as finished");
             }
+            StartupTimer.FirstLoadingComplete(mode);
         }
 
-        // The game writes only what differs from the default, which is on.
-        internal static bool IsOff(string settings)
+        /// <summary>The game writes only the settings that differ from their default.</summary>
+        internal static bool Is(string settings, string name, bool value)
         {
-            return Regex.IsMatch(settings, "\"Enabled\"\\s*:\\s*false", RegexOptions.IgnoreCase);
+            return Regex.IsMatch(settings, $"\"{name}\"\\s*:\\s*{(value ? "true" : "false")}\\b", RegexOptions.IgnoreCase);
         }
     }
 }

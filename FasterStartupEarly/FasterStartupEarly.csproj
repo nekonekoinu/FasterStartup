@@ -6,20 +6,20 @@
     <TargetFramework>netstandard2.1</TargetFramework>
     <AssemblyName>FasterStartup.Early</AssemblyName>
     <RootNamespace>FasterStartup</RootNamespace>
-    <Version>0.3.0</Version>
+    <Version>0.4.0</Version>
     <Nullable>disable</Nullable>
     <ImplicitUsings>disable</ImplicitUsings>
     <LangVersion>latest</LangVersion>
     <DebugType>none</DebugType>
     <GenerateDependencyFile>false</GenerateDependencyFile>
     <ManagedPath>C:\Program Files (x86)\Steam\steamapps\common\Cities Skylines II\Cities2_Data\Managed</ManagedPath>
-    <Main>..\FasterStartup\</Main>
   </PropertyGroup>
 
   <ItemGroup>
     <Compile Remove="bin\**;obj\**;tests\**" />
-    <Compile Include="$(Main)LookupPatches.cs;$(Main)PathIndex.cs;$(Main)Fingerprint.cs" Link="Shared\%(Filename)%(Extension)" />
-    <EmbeddedResource Include="$(Main).lib\0Harmony.dll" LogicalName="Harmony" />
+    <Compile Include="..\FasterStartup\Shared.cs" Link="Shared.cs" />
+    <!-- The dot keeps the game from picking the file up when this folder lies inside its user data folder. -->
+    <EmbeddedResource Include=".lib\0Harmony.dll" LogicalName="Harmony" />
   </ItemGroup>
 
   <ItemGroup>
@@ -28,7 +28,7 @@
       <Private>false</Private>
     </Reference>
     <Reference Include="0Harmony">
-      <HintPath>$(Main).lib\0Harmony.dll</HintPath>
+      <HintPath>.lib\0Harmony.dll</HintPath>
       <Private>false</Private>
     </Reference>
   </ItemGroup>

@@ -1,17 +1,18 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
+  <!-- The mod on Paradox Mods. Carries the speed-up (../FasterStartupEarly) in the folder .early, which the game skips
+       because of the dot, and puts it into the game's folder when the player presses the button. -->
   <PropertyGroup>
     <TargetFramework>netstandard2.1</TargetFramework>
     <AssemblyName>FasterStartup</AssemblyName>
     <RootNamespace>FasterStartup</RootNamespace>
-    <Version>0.3.0</Version>
+    <Version>0.4.0</Version>
     <Nullable>disable</Nullable>
     <ImplicitUsings>disable</ImplicitUsings>
     <LangVersion>latest</LangVersion>
     <DebugType>none</DebugType>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
     <ManagedPath>C:\Program Files (x86)\Steam\steamapps\common\Cities Skylines II\Cities2_Data\Managed</ManagedPath>
-    <!-- The dot keeps the game from picking the file up when this folder lies inside its user data folder. -->
-    <HarmonyPath>.lib\0Harmony.dll</HarmonyPath>
   </PropertyGroup>
 
   <ItemGroup>
@@ -19,14 +20,19 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Reference Include="Game;Colossal.Core;Colossal.Logging;Colossal.IO.AssetDatabase;Colossal.Localization;Colossal.Mono.Cecil;Colossal.PSI.Common;Colossal.UI.Binding;Unity.Entities;UnityEngine.CoreModule">
+    <Reference Include="Game;Colossal.Core;Colossal.Logging;Colossal.IO.AssetDatabase;Colossal.Localization;Colossal.PSI.Common;Colossal.UI.Binding;Unity.Entities;UnityEngine.CoreModule">
       <HintPath>$(ManagedPath)\%(Identity).dll</HintPath>
       <Private>false</Private>
     </Reference>
-    <Reference Include="0Harmony">
-      <HintPath>$(HarmonyPath)</HintPath>
-      <Private>true</Private>
-    </Reference>
   </ItemGroup>
+
+  <Target Name="BundleSpeedUp" AfterTargets="Build">
+    <MSBuild Projects="..\FasterStartupEarly\FasterStartupEarly.csproj" Targets="Restore;Build" Properties="Configuration=$(Configuration)" />
+    <PropertyGroup>
+      <EarlyPart>$(LOCALAPPDATA)\CS2ModsBuild\FasterStartupEarly\bin\$(Configuration)\netstandard2.1\</EarlyPart>
+    </PropertyGroup>
+    <Copy SourceFiles="$(EarlyPart)FasterStartup.Early.dll;..\FasterStartupEarly\.doorstop\winhttp.dll;..\FasterStartupEarly\.doorstop\doorstop_config.ini;..\FasterStartupEarly\.doorstop\LICENSES.txt" DestinationFolder="$(OutDir).early" />
+    <Copy SourceFiles="LICENSE" DestinationFolder="$(OutDir)" />
+  </Target>
 
 </Project>

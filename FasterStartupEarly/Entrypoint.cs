@@ -31,7 +31,7 @@ namespace Doorstop
             }
         }
 
-        // The same bytes the local mods bring along, loaded the way the game loads libraries: without a location.
+        // The same version mods bring along, loaded the way the game loads libraries: without a location.
         private static Assembly ResolveHarmony(object sender, ResolveEventArgs args)
         {
             if ((args.RequestingAssembly != null && args.RequestingAssembly != s_Self) || new AssemblyName(args.Name).Name != "0Harmony")

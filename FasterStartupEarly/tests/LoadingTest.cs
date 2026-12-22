@@ -1,6 +1,6 @@
 // The index while libraries are loaded, over real mod folders (read only): the answers must stay those of the game's own
 // code when entries come and go, on other threads and after a failure. Nothing is deleted from disk (RemoveEntry only
-// forgets the entry). Arguments: folder of FasterStartup.dll, Managed, pdx_mods, parts, part, queries.
+// forgets the entry). Arguments: folder of FasterStartup.Early.dll (.early), Managed, pdx_mods, parts, part, queries.
 using System;using System.Collections.Generic;using System.IO;using System.Linq;using System.Reflection;using System.Threading;
 using Colossal;using Colossal.IO.AssetDatabase;using HarmonyLib;
 class Src:FileSystemDataSource
@@ -22,7 +22,7 @@ static class LoadingTest
     {
         var src=new Src(a[2]);var dirs=Directory.GetDirectories(a[2]).Where((d,i)=>i%int.Parse(a[3])==int.Parse(a[4])).Select(d=>d.Replace('\\','/')).ToList();
         foreach(var d in dirs)src.Add(d);Console.WriteLine("{0} mods, {1} files",dirs.Count,src.All.Count);
-        lp=Assembly.LoadFrom(Path.Combine(a[0],"FasterStartup.dll")).GetType("FasterStartup.LookupPatches");
+        lp=Assembly.LoadFrom(Path.Combine(a[0],"FasterStartup.Early.dll")).GetType("FasterStartup.LookupPatches");
         Call("PatchExists",new Harmony("t"));Call("PatchLoading",new Harmony("t"));
         var rnd=new Random(5);var q=new List<Tuple<AssetDataPath,Type>>();
         foreach(var e in src.All.Values.Where(x=>x.type==typeof(ExecutableAsset)||x.type==typeof(PackageAsset)||rnd.Next(300)==0))

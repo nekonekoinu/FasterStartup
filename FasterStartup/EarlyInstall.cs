@@ -3,13 +3,14 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 
 namespace FasterStartup
 {
     /// <summary>
-    /// Puts the early part next to Cities2.exe and takes it out again: UnityDoorstop (winhttp.dll and its settings) and
+    /// Puts the speed-up next to Cities2.exe and takes it out again: UnityDoorstop (winhttp.dll and its settings) and
     /// FasterStartup.Early.dll, which it starts before the game. Only new files are added; none of the game's own is
     /// touched, and neither is anything another mod framework put there. Only ever called from a button the player pressed.
     /// </summary>
@@ -69,7 +70,19 @@ namespace FasterStartup
         /// <summary>Whether there is something for Remove to do.</summary>
         public bool HasOurs => Has(MainFile) || Current == State.Complete || Current == State.Incomplete;
 
-        public Version InstalledVersion => LocalInstall.VersionOf(Target(MainFile));
+        public Version InstalledVersion => VersionOf(Target(MainFile));
+
+        public static Version VersionOf(string file)
+        {
+            try
+            {
+                return File.Exists(file) ? AssemblyName.GetAssemblyName(file).Version : null;
+            }
+            catch (Exception)
+            {
+                return new Version(0, 0);   // there, but unreadable: can be installed over
+            }
+        }
 
         public State Current
         {

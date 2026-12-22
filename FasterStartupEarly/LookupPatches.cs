@@ -104,7 +104,7 @@ namespace FasterStartup
         private static int s_Applied;
 
         /// <summary>What is really in place, for the records: "on", "partly" or "off".</summary>
-        public static string State => s_Applied == 4 ? "on" : s_Applied == 0 ? "off" : "partly";
+        public static string State => s_Applied == 4 ? Shared.On : s_Applied == 0 ? Shared.Off : Shared.Partly;
 
         public static void Apply(Harmony harmony)
         {

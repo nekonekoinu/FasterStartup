@@ -16,7 +16,7 @@ using Game.UI.Localization;
 namespace FasterStartup
 {
     /// <summary>
-    /// The options' "Report a problem" and "Send a request" buttons, the same in both mods: a zip of the logs is made on
+    /// The options' "Report a problem" and "Send a request" buttons: a zip of the logs is made on
     /// the player's PC and shown in File Explorer, and the GitHub form opens in the browser with the versions filled in.
     /// Nothing is sent by the mod; the player checks the zip and attaches it.
     /// </summary>
@@ -30,22 +30,21 @@ namespace FasterStartup
         /// <summary>Older zips in the Reports folder are removed.</summary>
         private const int KeepReports = 10;
 
-        private const string ShownFolder = "ModsData/FasterStartup/Reports/";
+        /// <summary>With a dot, or the game would look into the zips for assets at every start and warn about them.</summary>
+        private const string FolderName = ".Reports";
 
-        private static string s_Version;
-        private static Action<string> s_Info;
-        private static Action<string> s_Warn;
+        private const string ShownFolder = "ModsData/FasterStartup/" + FolderName + "/";
+
+        private static readonly string s_Version = Mod.Text(typeof(BugReport).Assembly.GetName().Version);
 
         private static string Root => UnityEngine.Application.persistentDataPath;
 
-        private static string ReportFolder => Path.Combine(Root, "ModsData", "FasterStartup", "Reports");
+        private static string ReportFolder => Path.Combine(Shared.DataFolder(Root), FolderName);
 
-        /// <summary>Which of the two mods asks, and where it logs.</summary>
-        public static void Use(string version, Action<string> info, Action<string> warn)
+        /// <summary>What the buttons did to the game's folder, see Mod.Note.</summary>
+        public static string InstallLog(string root)
         {
-            s_Version = version;
-            s_Info = info;
-            s_Warn = warn;
+            return Path.Combine(Shared.DataFolder(root), "Logs", "install.log");
         }
 
         /// <summary>"Report a problem": the zip, File Explorer, the bug report form, and a message saying what happened.</summary>
@@ -58,14 +57,14 @@ namespace FasterStartup
             }
             catch (Exception e)
             {
-                s_Warn($"Problem report: the zip could not be made ({e.GetType().Name}: {e.Message}).");
+                Mod.Log.Warn($"Problem report: the zip could not be made ({e.GetType().Name}: {e.Message}).");
                 OpenForm("bug_report.yml");
                 ShowMessage(Ja()
-                    ? $"報告用の zip を作れませんでした（{e.Message}）。\n\nブラウザーで GitHub の報告ページを開きました。代わりに、Logs フォルダーの FasterStartup.log と FasterStartupInstaller.log を添付してください（AppData/LocalLow/Colossal Order/Cities Skylines II の中）。"
-                    : $"The zip for the report could not be made ({e.Message}).\n\nThe report form opened in your browser. Please attach Logs/FasterStartup.log and Logs/FasterStartupInstaller.log instead (in AppData/LocalLow/Colossal Order/Cities Skylines II).");
+                    ? $"報告用の zip を作れませんでした（{e.Message}）。\n\nブラウザーで GitHub の報告ページを開きました。代わりに、Logs フォルダーの FasterStartup.log と FasterStartup.Early.log を添付してください（AppData/LocalLow/Colossal Order/Cities Skylines II の中）。"
+                    : $"The zip for the report could not be made ({e.Message}).\n\nThe report form opened in your browser. Please attach Logs/FasterStartup.log and Logs/FasterStartup.Early.log instead (in AppData/LocalLow/Colossal Order/Cities Skylines II).");
                 return;
             }
-            s_Info($"Problem report: {Path.GetFileName(zipPath)} made in {ShownFolder}; opening the report form.");
+            Mod.Log.Info($"Problem report: {Path.GetFileName(zipPath)} made in {ShownFolder}; opening the report form.");
             ShowInExplorer(zipPath);
             OpenForm("bug_report.yml");
             string shown = ShownFolder + Path.GetFileName(zipPath);
@@ -77,7 +76,7 @@ namespace FasterStartup
         /// <summary>"Send a request": the request form.</summary>
         public static void SendRequest()
         {
-            s_Info("Request: opening the request form.");
+            Mod.Log.Info("Request: opening the request form.");
             OpenForm("feature_request.yml");
         }
 
@@ -93,7 +92,7 @@ namespace FasterStartup
             }
             catch (Exception e)
             {
-                s_Warn($"The form could not be opened in the browser ({e.Message}): {url}");
+                Mod.Log.Warn($"The form could not be opened in the browser ({e.Message}): {url}");
             }
         }
 
@@ -110,22 +109,20 @@ namespace FasterStartup
         internal static void WriteZip(string zipPath, string root, Func<List<string>, string> summary)
         {
             string logs = Path.Combine(root, "Logs");
-            string data = Path.Combine(root, "ModsData", "FasterStartup");
-            string settings = Path.Combine(root, "ModsSettings");
+            string data = Shared.DataFolder(root);
             var notes = new List<string>();
             var cleaner = new Cleaner();
             using (var file = new FileStream(zipPath, FileMode.Create, FileAccess.Write))
             using (var zip = new ZipArchive(file, ZipArchiveMode.Create))
             {
                 AddLog(zip, cleaner, Path.Combine(logs, "FasterStartup.log"), "FasterStartup.log", notes);
-                AddLog(zip, cleaner, Path.Combine(data, "Logs", "session-1.log"), "FasterStartup-previous-start.log", notes);
-                AddLog(zip, cleaner, Path.Combine(data, "Logs", "session-2.log"), "FasterStartup-start-before.log", notes);
+                AddLog(zip, cleaner, Path.Combine(data, "Logs", "session-1.log"), "FasterStartup.Early-previous-start.log", notes);
+                AddLog(zip, cleaner, Path.Combine(data, "Logs", "session-2.log"), "FasterStartup.Early-start-before.log", notes);
                 AddLog(zip, cleaner, Path.Combine(logs, "FasterStartup.Early.log"), "FasterStartup.Early.log", notes);
                 AddLog(zip, cleaner, Path.Combine(Path.GetTempPath(), "FasterStartup.Early.error.txt"), "FasterStartup.Early.error.txt", notes);
-                AddLog(zip, cleaner, Path.Combine(logs, "FasterStartupInstaller.log"), "FasterStartupInstaller.log", notes);
+                AddLog(zip, cleaner, InstallLog(root), "install.log", notes);
                 AddLog(zip, cleaner, Path.Combine(data, "startup_history.csv"), "startup_history.csv", notes);
-                AddLog(zip, cleaner, Path.Combine(settings, "FasterStartup", "FasterStartup.coc"), "settings-FasterStartup.txt", notes);
-                AddLog(zip, cleaner, Path.Combine(settings, "FasterStartupInstaller", "FasterStartupInstaller.coc"), "settings-FasterStartupInstaller.txt", notes);
+                AddLog(zip, cleaner, Shared.SettingsFile(root), "settings-FasterStartup.txt", notes);
                 AddLog(zip, cleaner, Path.Combine(logs, "SceneFlow.log"), "game-SceneFlow.log", notes);
                 AddLog(zip, cleaner, Path.Combine(logs, "Modding.log"), "game-Modding.log", notes);
                 AddLog(zip, cleaner, Path.Combine(root, "Player.log"), "game-Player.log", notes);
@@ -305,7 +302,7 @@ namespace FasterStartup
             }
             catch (Exception e)
             {
-                s_Warn($"File Explorer could not be opened ({e.Message}).");
+                Mod.Log.Warn($"File Explorer could not be opened ({e.Message}).");
                 try
                 {
                     UnityEngine.Application.OpenURL("file:///" + ReportFolder.Replace('\\', '/'));
@@ -325,7 +322,7 @@ namespace FasterStartup
             }
             catch (Exception e)
             {
-                s_Warn($"The message could not be shown ({e.Message}).");
+                Mod.Log.Warn($"The message could not be shown ({e.Message}).");
             }
         }
 

@@ -7,7 +7,7 @@ using Colossal.Logging;
 namespace FasterStartup
 {
     /// <summary>
-    /// The mod's log: each line goes to the game's Logs/FasterStartup.log and to a copy of our own in
+    /// The mod's log: each line goes to the game's Logs/FasterStartup.Early.log and to a copy of our own in
     /// ModsData/FasterStartup/Logs. The game clears its Logs folder when it starts, before mods load, so after
     /// a crash the log of the session that crashed is gone from there; the copies keep this session and the two before it
     /// (session.log, session-1.log, session-2.log) for the problem report (BugReport).
@@ -20,7 +20,6 @@ namespace FasterStartup
         private readonly object m_Lock = new object();
         private StreamWriter m_Copy;
         private bool m_CopyFailed;
-        private bool m_Closed;   // after Close nothing reopens the copy: that would move this session's copy back as if a new session began
 
         public ModLog(ILog log)
         {
@@ -62,28 +61,11 @@ namespace FasterStartup
             Copy("ERROR", message + Environment.NewLine + exception);
         }
 
-        /// <summary>Closes the copy (the mod is unloaded).</summary>
-        public void Close()
-        {
-            lock (m_Lock)
-            {
-                m_Closed = true;
-                try
-                {
-                    m_Copy?.Dispose();
-                }
-                catch
-                {
-                }
-                m_Copy = null;
-            }
-        }
-
         private void Copy(string level, string message)
         {
             lock (m_Lock)
             {
-                if (m_CopyFailed || m_Closed)
+                if (m_CopyFailed)
                 {
                     return;
                 }

@@ -1,6 +1,6 @@
 using System;using System.IO;using System.Linq;using System.Reflection;using System.Collections;using UnityEngine;using UnityEngine.SceneManagement;
 public class Boot:MonoBehaviour{
- static StreamWriter W;static void L(string s){W.WriteLine(s);W.Flush();}
+ static StreamWriter W;static System.Threading.Tasks.Task P;static void L(string s){W.WriteLine(s);W.Flush();}
  const BindingFlags F=BindingFlags.Static|BindingFlags.NonPublic|BindingFlags.Public;
  void Awake(){W=new StreamWriter(Path.Combine(Path.GetDirectoryName(Application.dataPath),"result.txt"));
   L("Awake; game library already loaded: "+AppDomain.CurrentDomain.GetAssemblies().Any(a=>a.GetName().Name=="Game")+", early: "+AppDomain.CurrentDomain.GetAssemblies().Any(a=>a.GetName().Name=="FasterStartup.Early")+", harmony: "+AppDomain.CurrentDomain.GetAssemblies().Any(a=>a.GetName().Name=="0Harmony"));
@@ -12,25 +12,27 @@ public class Boot:MonoBehaviour{
   SceneManager.sceneLoaded+=(s,m)=>L("sceneLoaded seen by the game, state: "+(AppDomain.CurrentDomain.GetData("FasterStartup.Early")!=null));}
  IEnumerator Start(){L("Start, state: "+State());yield return null;yield return null;
   try{Check();}catch(Exception e){L("CHECK FAILED "+e);}
-  if(!Environment.GetCommandLineArgs().Contains("-nomenu"))try{var gt=Type.GetType("Game.SceneFlow.GameManager, Game");var gm=gt.GetProperty("instance",F).GetValue(null);var ev=(Delegate)gt.GetField("onGameLoadingComplete",BindingFlags.Instance|BindingFlags.NonPublic).GetValue(gm);if(ev!=null){var ps=ev.Method.GetParameters();ev.DynamicInvoke(Activator.CreateInstance(ps[0].ParameterType),Activator.CreateInstance(ps[1].ParameterType));}L("early: main menu reported, listeners before "+(ev==null?0:ev.GetInvocationList().Length)+", after "+(gt.GetField("onGameLoadingComplete",BindingFlags.Instance|BindingFlags.NonPublic).GetValue(gm)==null?0:1));}catch(Exception e){L("CHECK menu "+e);}
-  L("done");W.Close();Application.Quit();}
+  for(int i=0;i<60&&P!=null&&!P.IsCompleted;i++)yield return null;yield return new WaitForSeconds(0.3f);L("populate: "+(P==null?"-":P.Status+" "+P.Exception));
+  if(!Environment.GetCommandLineArgs().Contains("-nomenu"))try{var gt=Type.GetType("Game.SceneFlow.GameManager, Game");var gm=gt.GetProperty("instance",F).GetValue(null);var ev=(Delegate)gt.GetField("onGameLoadingComplete",BindingFlags.Instance|BindingFlags.NonPublic).GetValue(gm);if(ev!=null){var ps=ev.Method.GetParameters();ev.DynamicInvoke(Activator.CreateInstance(ps[0].ParameterType),Enum.Parse(ps[1].ParameterType,"MainMenu"));}L("early: main menu reported, listeners before "+(ev==null?0:ev.GetInvocationList().Length)+", after "+(gt.GetField("onGameLoadingComplete",BindingFlags.Instance|BindingFlags.NonPublic).GetValue(gm)==null?0:1));}catch(Exception e){L("CHECK menu "+e);}
+  L("time shown: "+((AppDomain.CurrentDomain.GetData("FasterStartup.Early.Time") as Func<string>)?.Invoke()??"none"));L("done");W.Close();Application.Quit();}
  static string State(){var f=AppDomain.CurrentDomain.GetData("FasterStartup.Early") as Func<string>;return f==null?"none":f();}
  static void Check(){
   var root=Path.GetDirectoryName(Application.dataPath);
-  // As the game does with local mods: from bytes.
-  var h=Assembly.Load(File.ReadAllBytes(Path.Combine(root,"mod","0Harmony.dll")));var m=Assembly.Load(File.ReadAllBytes(Path.Combine(root,"mod","FasterStartup.dll")));
-  L("mod loaded "+m.FullName+", uses the early harmony: "+(m.GetType("FasterStartup.TimingPatches").GetMethod("Patch",F).GetParameters()[0].ParameterType.Assembly!=h));
-  foreach(var a in AppDomain.CurrentDomain.GetAssemblies()){string loc;try{loc=a.Location;}catch(Exception e){loc="throws "+e.GetType().Name;}var n=a.GetName().Name;if(n.Contains("Harmony")||n.Contains("FasterStartup")||n.Contains("MonoMod"))L("  "+n+" ["+a.GetType().Name+"] location='"+loc+"'");}
+  var es=AppDomain.CurrentDomain.GetAssemblies().First(a=>a.GetName().Name=="FasterStartup.Early");var m=Assembly.Load(File.ReadAllBytes(Path.Combine(root,"mod","FasterStartup.dll")));
+  foreach(var a in AppDomain.CurrentDomain.GetAssemblies()){string loc;try{loc=a.Location;}catch(Exception e){loc="throws "+e.GetType().Name;}var n=a.GetName().Name;if(n.Contains("Harmony")||n.Contains("FasterStartup")||n.Contains("MonoMod"))L("  "+n+" location='"+loc+"'");}
   int bad=0;foreach(var a in AppDomain.CurrentDomain.GetAssemblies())try{a.GetTypes();}catch(Exception e){if(a.GetName().Name.StartsWith("Faster")||a.GetName().Name=="0Harmony"){bad++;L("  GetTypes "+a.GetName().Name+": "+e.Message);}}L("GetTypes problems of ours: "+bad);
-  L("mod sees state: "+m.GetType("FasterStartup.Mod").GetProperty("State",F).GetValue(null));
+  L("mod sees: "+m.GetType("FasterStartup.Shared").GetMethod("Ask").Invoke(null,new object[]{"FasterStartup.Early"})+", time "+m.GetType("FasterStartup.Shared").GetMethod("Ask").Invoke(null,new object[]{"FasterStartup.Early.Time"}));
+  var early=es.GetType("FasterStartup.LookupPatches");var timer=es.GetType("FasterStartup.StartupTimer");var parts=(IDictionary)timer.GetField("s_Parts",F).GetValue(null);
   var ea=Type.GetType("Colossal.IO.AssetDatabase.ExecutableAsset, Colossal.IO.AssetDatabase");var arr=Array.CreateInstance(ea,0);var r=ea.GetMethod("ResolveModAssets",F);
-  var early=AppDomain.CurrentDomain.GetAssemblies().First(a=>a.GetName().Name=="FasterStartup.Early").GetType("FasterStartup.LookupPatches");
-  Func<long> start=()=>(long)early.GetField("s_Start",F).GetValue(null);long s0=start();r.Invoke(null,new object[]{typeof(IDisposable),arr});L("ResolveModAssets goes through the early patch: "+(start()!=s0));
-  // The local mod adds its timers to methods the early part has patched.
-  var ht=m.GetType("FasterStartup.TimingPatches").GetMethod("Patch",F).GetParameters()[0].ParameterType;var harmony=Activator.CreateInstance(ht,"second");m.GetType("FasterStartup.TimingPatches").GetMethod("Apply",F).Invoke(null,new object[]{harmony,true});
-  s0=start();r.Invoke(null,new object[]{typeof(IDisposable),arr});var parts=(IDictionary)m.GetType("FasterStartup.StartupTimer").GetField("s_Parts",F).GetValue(null);L("both patches run after the mod added its own: "+(start()!=s0)+", timed "+string.Join(",",parts.Keys.Cast<string>()));
-  ht.GetMethod("UnpatchAll",new[]{typeof(string)}).Invoke(harmony,new object[]{"second"});s0=start();int c=parts.Count;r.Invoke(null,new object[]{typeof(IDisposable),arr});L("early patch still there after the mod removed its own: "+(start()!=s0));
-  L("early state at the end: "+State());
+  Func<long> start=()=>(long)early.GetField("s_Start",F).GetValue(null);long s0=start();r.Invoke(null,new object[]{typeof(IDisposable),arr});L("ResolveModAssets: lookups "+(start()!=s0)+", timed "+string.Join(",",parts.Keys.Cast<string>()));
+  // The game's own list of the playset, empty here: filled on another thread before anything else, or after the first code mods.
+  // (Made without its constructor, which needs the login. Its own Populate fails for the same reason, so the timer's two ends are called instead.)
+  try{var st=Type.GetType("Colossal.IO.AssetDatabase.ParadoxModsDataSource, Colossal.IO.AssetDatabase");var src=System.Runtime.Serialization.FormatterServices.GetUninitializedObject(st);
+   for(var t=st;t!=typeof(object);t=t.BaseType)foreach(var fi in t.GetFields(BindingFlags.Instance|BindingFlags.Public|BindingFlags.NonPublic|BindingFlags.DeclaredOnly))if(fi.GetValue(src)==null&&fi.FieldType.IsGenericType&&!fi.FieldType.IsAbstract&&fi.FieldType.GetConstructor(Type.EmptyTypes)!=null)fi.SetValue(src,Activator.CreateInstance(fi.FieldType));
+   var tp=es.GetType("FasterStartup.TimingPatches");bool first=Environment.GetCommandLineArgs().Contains("-modsfirst");
+   if(!first)timer.GetMethod("End",F).Invoke(null,new[]{"InitializeMods",timer.GetMethod("Begin",F).Invoke(null,null)});
+   Action run=()=>{tp.GetMethod("PopulatePrefix",F).Invoke(null,null);System.Threading.Thread.Sleep(200);tp.GetMethod("ActivatePrefix",F).Invoke(null,new object[]{true});tp.GetMethod("PopulatePostfix",F).Invoke(null,new object[]{src,System.Threading.Tasks.Task.CompletedTask});};
+   if(first)P=System.Threading.Tasks.Task.Run(run);else run();}catch(Exception e){L("CHECK populate "+e);}
   var it=m.GetType("FasterStartup.EarlyInstall");var ei=Activator.CreateInstance(it,root);Func<string> now=()=>it.GetProperty("Current").GetValue(ei).ToString();Func<string> ls=()=>string.Join(",",Directory.GetFiles(root,"*").Select(Path.GetFileName).Where(x=>x.Contains("winhttp")||x.Contains("doorstop")))+" folder:"+Directory.Exists(Path.Combine(root,"FasterStartup"));
   L("early install, in use: "+now()+" "+ls());it.GetMethod("Remove").Invoke(ei,null);L("removed while in use: "+now()+" "+ls());it.GetMethod("Install").Invoke(ei,new object[]{Path.Combine(root,".early")});L("installed again: "+now()+" "+ls());
  }}

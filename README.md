@@ -18,7 +18,7 @@ One PC, game version 1.7.0f1, 973 mods (130 of them with code), about 217,000 fi
 |---|---|---|
 | Without the speed-up | 7:17 | 14:56 |
 | Default settings (0.2.1) | 2:41 | 10:17 |
-| With "Shorter waits between mods" (0.2.2) | 2:24 | 5:46 |
+| With "Shorter waits between mods" (0.2.2) | 2:24 | 5:46 (5:46 to 6:44 at later starts) |
 
 Two starts before the mod was made took 16:36 and 15:44.
 
@@ -31,25 +31,21 @@ Two starts before the mod was made took 16:36 and 15:44.
 
 ## Two parts
 
-The game loads mods from Paradox Mods only after the slow part of its start. Local mods are normally loaded before it (see the next section for the exception). So there are two mods:
+The game loads mods only after the slow part of its start, and local mods are not always early enough either (see below). So the speed-up is started before the game itself:
 
-- **`FasterStartup`** does the work. It has to be in the local `Mods` folder.
-- **`FasterStartupInstaller`** is what you get on Paradox Mods. It carries the other one in the folder `.local`, which the game skips, and copies it to `Mods/FasterStartup` only when you press the button. It never installs, updates or removes anything on its own.
+- **`FasterStartup`** is the mod on Paradox Mods: the options and the install button. It carries the other part in the folder `.early`, which the game skips. On its own it speeds up nothing.
+- **`FasterStartupEarly`** (`FasterStartup.Early.dll`) does the work. It is started by [UnityDoorstop](https://github.com/NeighTools/UnityDoorstop) 4.5.0 from the folder of `Cities2.exe`.
 
-There is also an optional third part, **`FasterStartupEarly`**, see "The early part".
+The mod adds these files next to `Cities2.exe` only when the player presses "Install or update" and agrees. It never installs, updates or removes anything on its own.
 
-## Starts that are not sped up without the early part
-
-After the login to Paradox Mods, `GameManager.RegisterPdxSdk` registers the mods of the playset. If the login and the synchronization are done within the first few seconds, the game waits for this registration before it loads any code mod, local ones included ("Preload Mods at boot" in `SceneFlow.log`). Otherwise it loads the local mods first and the playset later ("Defer Mods load"). Without the early part, only the second kind of start is sped up. On the PC measured above, 4 of 13 starts were of the first kind. The options page says so, and `startup_history.csv` marks these starts as `too late`.
-
-## The early part
-
-`FasterStartup.Early.dll` contains the same lookups as the local mod and is started by [UnityDoorstop](https://github.com/NeighTools/UnityDoorstop) 4.5.0 before the game itself, so they are in place before the first mod is registered. The local mod notices and leaves out its own. It is installed only with its own button on the installer's options page, next to `Cities2.exe`:
-
-- `winhttp.dll` (UnityDoorstop, unmodified, LGPL 2.1), `doorstop_config.ini`, `FasterStartup\FasterStartup.Early.dll` and `FasterStartup\LICENSES.txt`. No file of the game is changed. If another framework (such as BepInEx) uses files of the same name, nothing is installed.
-- It patches nothing until Unity has loaded the first scene. It does nothing if the local mod is gone or turned off, if the game's code is not what it expects, or for one start after two in a row that did not reach the main menu (`ModsData/FasterStartup/early_unfinished_starts.txt`).
+- `winhttp.dll` (UnityDoorstop, unmodified, LGPL 2.1), `doorstop_config.ini`, `FasterStartup\FasterStartup.Early.dll` and `FasterStartup\LICENSES.txt`. No file of the game is changed. If another framework (such as BepInEx) uses files of the same name, nothing is installed. Not available on Linux and Steam Deck.
 - To turn it off by hand, delete `winhttp.dll`.
-- Its log is `Logs/FasterStartup.Early.log`. How much time it saves at a start of the first kind has not been measured yet.
+- It patches nothing until Unity has loaded the first scene. It does nothing for one start after two in a row that did not reach the main menu (`ModsData/FasterStartup/early_unfinished_starts.txt`), and nothing at all once the mod was missing at three starts in a row (`starts_without_mod.txt`), for example after unsubscribing.
+- Its log is `Logs/FasterStartup.Early.log`; the last three are kept in `ModsData/FasterStartup/Logs`.
+
+### Why not a local mod
+
+After the login to Paradox Mods, `GameManager.RegisterPdxSdk` registers the mods of the playset. If the login and the synchronization are done within the first few seconds, the game waits for this registration before it loads any code mod, local ones included ("Preload Mods at boot" in `SceneFlow.log`). Otherwise it loads the local mods first and the playset later ("Defer Mods load"). A local mod is in time only for the second kind of start; on the PC measured above, 4 of 13 starts were of the first kind. `startup_history.csv` marks these starts with `(mods first)`. How much time the speed-up saves at such a start has not been measured yet.
 
 ## How it works
 
@@ -68,26 +64,27 @@ Before patching, the mod checks that the game's code is what it expects: for the
 Requirements: Cities: Skylines II and the .NET SDK (8 or later; the projects target netstandard2.1). They reference the game's own assemblies; the official modding toolchain is not used.
 
 ```
-dotnet build -c Release FasterStartupInstaller
+dotnet build -c Release FasterStartup
 ```
 
-- This builds both mods and the early part. If the game is not in the default Steam folder, add `-p:ManagedPath="<game folder>\Cities2_Data\Managed"`.
-- Output: `%LOCALAPPDATA%\CS2ModsBuild\FasterStartupInstaller\bin\Release\netstandard2.1\`. `Directory.Build.props` keeps it out of the game's user data folder, which the game scans for mods.
-- To install without the button, copy `FasterStartup.dll` and `0Harmony.dll` to `%USERPROFILE%\AppData\LocalLow\Colossal Order\Cities Skylines II\Mods\FasterStartup\` while the game is not running.
+- This builds both parts. If the game is not in the default Steam folder, add `-p:ManagedPath="<game folder>\Cities2_Data\Managed"`.
+- Output: `%LOCALAPPDATA%\CS2ModsBuild\FasterStartup\bin\Release\netstandard2.1\`. `Directory.Build.props` keeps it out of the game's user data folder, which the game scans for mods.
+- To try it, copy the output folder (with `.early`) to `Mods\FasterStartup` in the game's user data folder while the game is not running, and press the button in the options.
 
 ## Source layout
 
 | File | What it does |
 |---|---|
-| `FasterStartup/LookupPatches.cs`, `PathIndex.cs` | The faster search and the faster registering of files |
-| `FasterStartup/WaitPatches.cs` | The shorter waits |
-| `FasterStartup/Fingerprint.cs` | The fingerprint of the game's search method |
-| `FasterStartup/StartupTimer.cs`, `TimingPatches.cs`, `StateRecord.cs` | Start times and, with "Detailed timing", a record of what was loaded |
-| `FasterStartup/LocalInstall.cs`, `EarlyInstall.cs` | Installing and removing the local mod and the early part (used by both mods) |
-| `FasterStartup/BugReport.cs`, `ModLog.cs` | The report and request buttons (used by both mods), and copies of the log of the last three starts |
-| `FasterStartup/tests/` | Checks run outside the game against the game's assemblies and real mod folders (read only): the answers of the patched code must be those of the original code |
-| `FasterStartupEarly/` | The early part, UnityDoorstop and the license texts |
-| `FasterStartupInstaller/` | The mod on Paradox Mods |
+| `FasterStartup/Mod.cs`, `FasterStartupSetting.cs` | The options page, the buttons and the notification |
+| `FasterStartup/EarlyInstall.cs` | Installing and removing the files in the game's folder |
+| `FasterStartup/BugReport.cs` | The report and request buttons |
+| `FasterStartup/Shared.cs` | What the two parts agree on |
+| `FasterStartupEarly/Entrypoint.cs`, `Early.cs` | The start before the game, the settings and the safeguards |
+| `FasterStartupEarly/LookupPatches.cs`, `PathIndex.cs` | The faster search and the faster registering of files |
+| `FasterStartupEarly/WaitPatches.cs` | The shorter waits |
+| `FasterStartupEarly/Fingerprint.cs` | The fingerprint of the game's search method |
+| `FasterStartupEarly/StartupTimer.cs`, `TimingPatches.cs`, `StateRecord.cs` | Start times and, with "Detailed timing", a record of what was loaded |
+| `*/tests/` | Checks run outside the game against the game's assemblies and real mod folders (read only): the answers of the patched code must be those of the original code |
 
 ## Bug reports and requests
 
@@ -95,7 +92,7 @@ In [Issues](https://github.com/nekonekoinu/FasterStartup/issues), in English or 
 
 ## License
 
-MIT, see [LICENSE](LICENSE). Includes Harmony by Andreas Pardeike, also under the [MIT License](FasterStartup/.lib/LICENSE-Harmony.txt). The early part includes UnityDoorstop 4.5.0 by NeighTools, unmodified, under the [LGPL 2.1](FasterStartupEarly/.doorstop/LICENSES.txt).
+MIT, see [LICENSE](LICENSE). Includes Harmony by Andreas Pardeike, also under the [MIT License](FasterStartupEarly/.lib/LICENSE-Harmony.txt). Also includes UnityDoorstop 4.5.0 by NeighTools, unmodified, under the [LGPL 2.1](FasterStartupEarly/.doorstop/LICENSES.txt).
 
 ---
 
@@ -117,7 +114,7 @@ MODをたくさん使っているときの、Cities: Skylines II の起動時間
 |---|---|---|
 | 高速化なし | 7分17秒 | 14分56秒 |
 | 既定の設定（0.2.1） | 2分41秒 | 10分17秒 |
-| 「MODごとの待ち時間を短縮」もオン（0.2.2） | 2分24秒 | 5分46秒 |
+| 「MODごとの待ち時間を短縮」もオン（0.2.2） | 2分24秒 | 5分46秒（その後の起動は5分46秒〜6分44秒） |
 
 このMODを作る前の2回の起動は、16分36秒と15分44秒でした。
 
@@ -128,27 +125,23 @@ MODをたくさん使っているときの、Cities: Skylines II の起動時間
 - MODが100個くらいまでなら、縮むのは数分ではなく数秒から十数秒ほどとみられます（計測ではなく推定です）。
 - ゲーム自体の起動、各MOD自身の準備、都市の読み込みは短くなりません。フレームレートも変わりません。
 
-## 2つのMODに分かれている理由
+## 2つの部分
 
-Paradox ModsのMODは、起動の遅い部分が終わってから読み込まれます。ローカルのMODは、通常はその前に読み込まれます（例外は次の節）。そのため、2つに分けています。
+MODは、起動の遅い部分が終わってから読み込まれます。ローカルのMODも、いつも間に合うわけではありません（下を参照）。そのため、高速化の部品はゲーム本体より先に動かします。
 
-- **`FasterStartup`**: 起動を速くする本体です。ローカルの `Mods` フォルダーに置く必要があります。
-- **`FasterStartupInstaller`**: Paradox Modsで配布するMODです。本体を、ゲームが読み飛ばす `.local` フォルダーに入れて持っていて、ボタンを押したときだけ `Mods/FasterStartup` へコピーします。自動でインストール・更新・削除をすることはありません。
+- **`FasterStartup`**: Paradox Modsで配布するMODです。設定画面とインストールボタンの担当で、部品を、ゲームが読み飛ばす `.early` フォルダーに入れて持っています。これだけでは起動は速くなりません。
+- **`FasterStartupEarly`**（`FasterStartup.Early.dll`）: 起動を速くする部品です。`Cities2.exe` のあるフォルダーから、[UnityDoorstop](https://github.com/NeighTools/UnityDoorstop) 4.5.0 によって起動されます。
 
-ほかに、任意で追加できる3つ目の部品 **`FasterStartupEarly`** があります（「先に読み込む部品」の節）。
+「インストール・更新」を押して同意したときだけ、次のファイルを `Cities2.exe` と同じ場所に追加します。自動でインストール・更新・削除をすることはありません。
 
-## 「先に読み込む部品」なしでは速くならない起動
-
-ゲームは、Paradox Modsへのログインの後に、プレイセットのMODを登録します（`GameManager.RegisterPdxSdk`）。ログインと同期が最初の数秒で終わると、ローカルのものを含むコードMODを読み込む前に、この登録が終わるのを待ちます（`SceneFlow.log` の「Preload Mods at boot」）。間に合わなければ、先にローカルのMODを読み込み、プレイセットは後で登録します（「Defer Mods load」）。「先に読み込む部品」がなければ、速くなるのは後者だけです。上の計測をしたパソコンでは、13回中4回が前者でした。その場合はオプションに表示され、`startup_history.csv` に `too late` と記録されます。
-
-## 先に読み込む部品
-
-`FasterStartup.Early.dll` は、本体と同じ検索・登録の高速化を持ち、[UnityDoorstop](https://github.com/NeighTools/UnityDoorstop) 4.5.0 によってゲーム本体より先に動きます。そのため、最初のMODが登録される前に高速化が有効になります。本体はそれに気づくと、自分では置き換えません。Installer のオプションにある専用のボタンを押したときだけ、`Cities2.exe` と同じ場所に追加します。
-
-- 追加するのは `winhttp.dll`（UnityDoorstop。改変なし、LGPL 2.1）、`doorstop_config.ini`、`FasterStartup\FasterStartup.Early.dll`、`FasterStartup\LICENSES.txt` です。ゲームの元のファイルは変更しません。BepInExなどが同じ名前のファイルを使っているときは、何も追加しません。
-- Unityが最初の画面を読み込むまで、何も置き換えません。本体がない・オフのとき、ゲームのコードが想定と違うとき、起動が2回続けてメインメニューまで届かなかった後の1回（`ModsData/FasterStartup/early_unfinished_starts.txt`）は、何もしません。
+- `winhttp.dll`（UnityDoorstop。改変なし、LGPL 2.1）、`doorstop_config.ini`、`FasterStartup\FasterStartup.Early.dll`、`FasterStartup\LICENSES.txt`。ゲームの元のファイルは変更しません。BepInExなどが同じ名前のファイルを使っているときは、何も追加しません。LinuxとSteam Deckでは使えません。
 - 手作業で止めるには、`winhttp.dll` を削除します。
-- ログは `Logs/FasterStartup.Early.log` です。前者の起動が何分縮むかは、まだ計測していません。
+- Unityが最初の画面を読み込むまで、何も置き換えません。起動が2回続けてメインメニューまで届かなかった後の1回は、何もしません（`ModsData/FasterStartup/early_unfinished_starts.txt`）。サブスクライブを解除したときなど、MODのない起動が3回続いた後も、何もしなくなります（`starts_without_mod.txt`）。
+- ログは `Logs/FasterStartup.Early.log` です。3回分の控えが `ModsData/FasterStartup/Logs` に残ります。
+
+### ローカルのMODにしない理由
+
+ゲームは、Paradox Modsへのログインの後に、プレイセットのMODを登録します（`GameManager.RegisterPdxSdk`）。ログインと同期が最初の数秒で終わると、ローカルのものを含むコードMODを読み込む前に、この登録が終わるのを待ちます（`SceneFlow.log` の「Preload Mods at boot」）。間に合わなければ、先にローカルのMODを読み込み、プレイセットは後で登録します（「Defer Mods load」）。ローカルのMODで間に合うのは後者だけです。上の計測をしたパソコンでは、13回中4回が前者でした。`startup_history.csv` では、前者の起動に `(mods first)` と付きます。前者の起動が何分縮むかは、まだ計測していません。
 
 ## 仕組み
 
@@ -167,12 +160,12 @@ Paradox ModsのMODは、起動の遅い部分が終わってから読み込ま�
 必要なものは、ゲーム本体と .NET SDK（8以降）です。公式のMOD用ツールは使いません。
 
 ```
-dotnet build -c Release FasterStartupInstaller
+dotnet build -c Release FasterStartup
 ```
 
-- 2つのMODと、先に読み込む部品がまとめてビルドされます。ゲームがSteamの標準の場所にないときは、`-p:ManagedPath="<ゲームのフォルダー>\Cities2_Data\Managed"` を付けてください。
-- 出力先は `%LOCALAPPDATA%\CS2ModsBuild\FasterStartupInstaller\bin\Release\netstandard2.1\` です。
-- ボタンを使わずに入れるときは、ゲームを終了した状態で、`FasterStartup.dll` と `0Harmony.dll` を `%USERPROFILE%\AppData\LocalLow\Colossal Order\Cities Skylines II\Mods\FasterStartup\` へコピーしてください。
+- 2つの部分がまとめてビルドされます。ゲームがSteamの標準の場所にないときは、`-p:ManagedPath="<ゲームのフォルダー>\Cities2_Data\Managed"` を付けてください。
+- 出力先は `%LOCALAPPDATA%\CS2ModsBuild\FasterStartup\bin\Release\netstandard2.1\` です。
+- 試すときは、ゲームを終了した状態で、出力先のフォルダーの中身（`.early` を含む）をゲームのユーザーデータのフォルダーの `Mods\FasterStartup` へコピーし、オプションのボタンを押してください。
 
 ## 不具合の報告と要望
 
@@ -180,4 +173,4 @@ dotnet build -c Release FasterStartupInstaller
 
 ## ライセンス
 
-MITライセンスです（[LICENSE](LICENSE)）。Andreas Pardeikeさんの Harmony（[MITライセンス](FasterStartup/.lib/LICENSE-Harmony.txt)）を同梱しています。先に読み込む部品には、NeighToolsの UnityDoorstop 4.5.0（改変なし、[LGPL 2.1](FasterStartupEarly/.doorstop/LICENSES.txt)）も同梱しています。
+MITライセンスです（[LICENSE](LICENSE)）。Andreas Pardeikeさんの Harmony（[MITライセンス](FasterStartupEarly/.lib/LICENSE-Harmony.txt)）を同梱しています。NeighToolsの UnityDoorstop 4.5.0（改変なし、[LGPL 2.1](FasterStartupEarly/.doorstop/LICENSES.txt)）も同梱しています。

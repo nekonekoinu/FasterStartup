@@ -124,7 +124,7 @@ namespace FasterStartup
             }
             catch (Exception exception)
             {
-                // The game may call this from another thread. Whatever happens here, its own work has to go on.
+                // Whatever happens here, the game's own work has to go on.
                 Mod.Log.Warn(exception, "This start is not timed");
             }
         }
@@ -147,11 +147,7 @@ namespace FasterStartup
                 {
                     if (task.Status == TaskStatus.RanToCompletion)
                     {
-                        StartupTimer.ModsReady(__instance.GetActiveMods().Count, __instance.count, Mod.State + (WaitPatches.Applied ? "+waits" : ""));
-                        if (StartupTimer.Detailed)
-                        {
-                            StartupTimer.RecordState(__instance);
-                        }
+                        StartupTimer.ModsReady(__instance, Mod.State + (WaitPatches.Applied ? "+waits" : ""));
                     }
                 }
                 catch (Exception exception)
