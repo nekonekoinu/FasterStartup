@@ -1,0 +1,39 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The mod on Paradox Mods. Carries the speed-up (../FasterStartup) in the folder .local, which the game skips
+       because of the dot, and copies it to the local Mods folder when the player presses the button. -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <AssemblyName>FasterStartupInstaller</AssemblyName>
+    <RootNamespace>FasterStartupInstaller</RootNamespace>
+    <Version>0.2.3</Version>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <DebugType>none</DebugType>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+    <ManagedPath>C:\Program Files (x86)\Steam\steamapps\common\Cities Skylines II\Cities2_Data\Managed</ManagedPath>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Remove="bin\**;obj\**" />
+    <Compile Include="..\FasterStartup\LocalInstall.cs" Link="LocalInstall.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="Game;Colossal.Core;Colossal.Logging;Colossal.IO.AssetDatabase;Colossal.Localization;Colossal.PSI.Common;Colossal.UI.Binding;Unity.Entities;UnityEngine.CoreModule">
+      <HintPath>$(ManagedPath)\%(Identity).dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+  <Target Name="BundleLocalPart" AfterTargets="Build">
+    <MSBuild Projects="..\FasterStartup\FasterStartup.csproj" Targets="Restore;Build" Properties="Configuration=$(Configuration)" />
+    <PropertyGroup>
+      <LocalPart>$(LOCALAPPDATA)\CS2ModsBuild\FasterStartup\bin\$(Configuration)\netstandard2.1\</LocalPart>
+    </PropertyGroup>
+    <Copy SourceFiles="$(LocalPart)FasterStartup.dll;$(LocalPart)0Harmony.dll" DestinationFolder="$(OutDir).local" />
+    <Copy SourceFiles="LICENSE;LICENSE-Harmony.txt" DestinationFolder="$(OutDir)" />
+  </Target>
+
+</Project>

@@ -1,0 +1,13 @@
+using System;using System.IO;using System.Linq;
+namespace FasterStartup{static class InstallTest{static int n,bad;static void Is(bool ok,string what){n++;if(!ok){bad++;Console.WriteLine("FAILED "+what);}}
+static bool Same(string a,string b){return File.ReadAllBytes(a).SequenceEqual(File.ReadAllBytes(b));}
+static int Main(string[] a){string src=a[0],old=a[1],mods=Path.Combine(Path.GetTempPath(),"fs_install_"+Guid.NewGuid().ToString("N"));string dir=Path.Combine(mods,"FasterStartup"),main=Path.Combine(dir,"FasterStartup.dll");Directory.CreateDirectory(mods);
+try{var l=new LocalInstall(mods);Is(l.InstalledVersion==null,"nothing there at first");Is(l.Remove().Count==0,"remove without install");
+l.Install(old);Is(Same(main,old+"/FasterStartup.dll"),"old copied");var v1=l.InstalledVersion;l.Install(src);Is(l.InstalledVersion>v1,"updated "+v1+" -> "+l.InstalledVersion);Is(Same(main,src+"/FasterStartup.dll")&&Same(dir+"/0Harmony.dll",src+"/0Harmony.dll"),"content");Is(Directory.GetFiles(dir).Length==2,"nothing left over");
+string near=Path.Combine(mods,"OtherMod");Directory.CreateDirectory(near);File.WriteAllText(near+"/0Harmony.dll","other");File.WriteAllText(near+"/FasterStartup.dll","other");File.WriteAllText(mods+"/city.cok","save");
+using(File.Open(main,FileMode.Open,FileAccess.Read,FileShare.None)){try{l.Install(old);Is(false,"locked file must fail");}catch(Exception e){Is(e is IOException||e is UnauthorizedAccessException,"locked: "+e.GetType().Name);}}Is(Same(main,src+"/FasterStartup.dll"),"locked file unharmed");Is(!Directory.GetFiles(dir,"*.new").Any(),"no leftovers after failure");
+l.Install(src);l.Remove();l.Install(src);Is(File.ReadAllText(near+"/0Harmony.dll")=="other"&&File.ReadAllText(near+"/FasterStartup.dll")=="other"&&File.ReadAllText(mods+"/city.cok")=="save"&&Directory.GetFileSystemEntries(mods).Length==3,"neighbours untouched");
+string empty=Path.Combine(mods,"empty");Directory.CreateDirectory(empty);try{l.Install(empty);Is(false,"missing source must fail");}catch(FileNotFoundException){}Is(Same(main,src+"/FasterStartup.dll"),"failed install leaves the old one");
+File.WriteAllText(Path.Combine(dir,"mine.txt"),"x");var left=l.Remove();Is(left.Count==1&&left[0]=="mine.txt"&&File.Exists(dir+"/mine.txt")&&!File.Exists(main),"foreign file kept");File.Delete(dir+"/mine.txt");
+l.Install(src);File.WriteAllText(main,"broken");Is(l.InstalledVersion==new Version(0,0),"broken file");l.Install(src);Is(l.InstalledVersion>v1,"repaired");Is(l.Remove().Count==0&&!Directory.Exists(dir),"folder gone");
+}finally{Directory.Delete(mods,true);}Console.WriteLine("install: "+n+" checks, "+bad+" failed");return bad;}}}

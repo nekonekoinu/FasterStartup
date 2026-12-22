@@ -1,0 +1,61 @@
+name: Bug report / 不具合の報告
+description: Something does not work as expected. / 思ったとおりに動かない、エラーが出る、速くならない。
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for reporting. Japanese or English is fine.
+        If mods are missing or broken, first turn off "Speed up loading of mods" in Options > Faster Startup, restart the game and see whether the problem is still there. Do not save your city while mods are missing.
+
+        報告ありがとうございます。日本語で書いて大丈夫です。
+        MODが足りない、おかしいというときは、まずオプション > Faster Startup の「MODの読み込みを高速化」をオフにしてゲームを再起動し、それでも起きるか確かめてください。MODが足りない状態では、都市をセーブしないでください。
+  - type: input
+    id: mod-version
+    attributes:
+      label: Mod version / MODの版
+      description: Shown in Options > Faster Startup – Installer. / オプション > Faster Startup – Installer に表示されます。
+      placeholder: "0.2.3"
+    validations:
+      required: true
+  - type: input
+    id: game-version
+    attributes:
+      label: Game version / ゲームの版
+      placeholder: "1.7.0f1"
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened? / 何が起きましたか
+      description: What you did, what you saw, and what you expected instead. / 何をしたら、何が起きたか。本当はどうなるはずだったか。
+    validations:
+      required: true
+  - type: dropdown
+    id: without
+    attributes:
+      label: Does it also happen with "Speed up loading of mods" turned off? / 「MODの読み込みを高速化」をオフにしても起きますか
+      options:
+        - Not tried / 試していない
+        - Yes / 起きる
+        - No / 起きない
+  - type: dropdown
+    id: waits
+    attributes:
+      label: Is "Shorter waits between mods" on? / 「MODごとの待ち時間を短縮」はオンですか
+      options:
+        - "Off / オフ"
+        - "On / オン"
+  - type: input
+    id: mods
+    attributes:
+      label: Number of mods / MODの数
+      placeholder: "300"
+  - type: textarea
+    id: attachments
+    attributes:
+      label: Logs / ログ
+      description: |
+        Please drag these files here. They are in AppData/LocalLow/Colossal Order/Cities Skylines II: Logs/FasterStartup.log, Logs/FasterStartupInstaller.log, Logs/Modding.log and ModsData/FasterStartup/startup_history.csv. The logs can contain your Windows user name as part of folder paths; replace it if you do not want it to be public.
+        次のファイルをここにドラッグしてください。AppData/LocalLow/Colossal Order/Cities Skylines II の中の Logs/FasterStartup.log、Logs/FasterStartupInstaller.log、Logs/Modding.log、ModsData/FasterStartup/startup_history.csv です。ログのフォルダー名には、Windowsのユーザー名が含まれることがあります。公開したくないときは、書き換えてから添付してください。
