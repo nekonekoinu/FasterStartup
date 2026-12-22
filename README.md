@@ -16,9 +16,11 @@ One start each, from starting the game:
 
 | | Main menu after | Every mod ready after |
 |---|---|---|
-| Without the speed-up | 7:17 | 14:56 |
-| Default settings | 2:41 | 10:17 |
-| With "Shorter waits between mods" | 2:24 | 5:46 (later starts: up to 6:44) |
+| Mod not installed (*) | 7:17 | 14:56 |
+| Installed, default settings | 2:41 | 10:17 |
+| Installed, with "Shorter waits between mods" | 2:24 | 5:46 (later starts: up to 6:44) |
+
+(*) Measured with the speed-up turned off in the options, which is the same as not having it. The last start before the mod was installed took 16:36.
 
 973 mods (130 of them with code), 217,418 assets, 842 packages (.cok), 86 GB. AMD Ryzen 9 9950X3D, 128 GB of memory, NVMe SSD, Windows 11. Game version 1.7.0f1, versions 0.2.1 and 0.2.2 of this mod.
 
@@ -108,9 +110,11 @@ MODをたくさん使っているときの、Cities: Skylines II の起動時間
 
 | | メインメニューまで | すべてのMODの準備が終わるまで |
 |---|---|---|
-| 高速化なし | 7分17秒 | 14分56秒 |
-| 既定の設定 | 2分41秒 | 10分17秒 |
-| 「MODごとの待ち時間を短縮」もオン | 2分24秒 | 5分46秒（その後の起動では最長6分44秒） |
+| このMODが未インストール（※） | 7分17秒 | 14分56秒 |
+| インストール後、既定の設定 | 2分41秒 | 10分17秒 |
+| インストール後、「MODごとの待ち時間を短縮」もオン | 2分24秒 | 5分46秒（その後の起動では最長6分44秒） |
+
+※ オプションで高速化をオフにして計測しました。入れていないときと同じ動きです。実際に入れる前の起動は16分36秒でした。
 
 MOD 973個（うちコードMOD 130個）、アセット 217,418個、パッケージ（.cok）842個、合計86GB。AMD Ryzen 9 9950X3D、メモリ128GB、NVMe SSD、Windows 11。ゲーム 1.7.0f1、このMODの版 0.2.1 と 0.2.2。
 

@@ -43,9 +43,11 @@ To see what it does for you: Options > Faster Startup shows how long this start 
 ## Measured
 Time from starting the game, one start each:
 
-* **Without the speed-up:** main menu after 7:17, every mod ready after 14:56
-* **Default settings:** main menu after 2:41, every mod ready after 10:17
-* **With "Shorter waits between mods":** main menu after 2:24, every mod ready after 5:46 (later starts: up to 6:44)
+* **Mod not installed (*):** main menu after 7:17, every mod ready after 14:56
+* **Installed, default settings:** main menu after 2:41, every mod ready after 10:17
+* **Installed, with "Shorter waits between mods":** main menu after 2:24, every mod ready after 5:46 (later starts: up to 6:44)
+
+(*) Measured with the speed-up turned off in the options, which is the same as not having it. The last start before the mod was installed took 16:36.
 
 The PC and the mods:
 
@@ -126,9 +128,11 @@ Uses Harmony by Andreas Pardeike (MIT License, included). It is started by Unity
 ## 計測結果
 ゲームを起動してからの時間です。それぞれ1回の計測です。
 
-* **高速化なし:** メインメニューまで7分17秒、すべてのMODの準備が終わるまで14分56秒
-* **既定の設定:** メインメニューまで2分41秒、すべてのMODの準備が終わるまで10分17秒
-* **「MODごとの待ち時間を短縮」もオン:** メインメニューまで2分24秒、すべてのMODの準備が終わるまで5分46秒（その後の起動では最長6分44秒）
+* **このMODが未インストール（※）:** メインメニューまで7分17秒、すべてのMODの準備が終わるまで14分56秒
+* **インストール後、既定の設定:** メインメニューまで2分41秒、すべてのMODの準備が終わるまで10分17秒
+* **インストール後、「MODごとの待ち時間を短縮」もオン:** メインメニューまで2分24秒、すべてのMODの準備が終わるまで5分46秒（その後の起動では最長6分44秒）
+
+※ オプションで高速化をオフにして計測しました。入れていないときと同じ動きです。実際に入れる前の起動は16分36秒でした。
 
 計測したパソコンとMOD:
 
