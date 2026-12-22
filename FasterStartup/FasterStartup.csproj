@@ -4,7 +4,7 @@
     <TargetFramework>netstandard2.1</TargetFramework>
     <AssemblyName>FasterStartup</AssemblyName>
     <RootNamespace>FasterStartup</RootNamespace>
-    <Version>0.2.5</Version>
+    <Version>0.2.6</Version>
     <Nullable>disable</Nullable>
     <ImplicitUsings>disable</ImplicitUsings>
     <LangVersion>latest</LangVersion>

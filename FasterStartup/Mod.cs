@@ -21,9 +21,9 @@ namespace FasterStartup
     /// </summary>
     public class Mod : IMod
     {
-        public const string Version = "0.2.5";
+        public const string Version = "0.2.6";
 
-        public static readonly ILog Log = LogManager.GetLogger(nameof(FasterStartup)).SetShowsErrorsInUI(false);
+        internal static readonly ModLog Log = new ModLog(LogManager.GetLogger(nameof(FasterStartup)).SetShowsErrorsInUI(false));
 
         public static FasterStartupSetting Setting { get; private set; }
 
@@ -42,6 +42,7 @@ namespace FasterStartup
         {
             try
             {
+                BugReport.Use(Version, Log.Info, Log.Warn);
                 Setting = new FasterStartupSetting(this);
                 Setting.RegisterInOptionsUI();
                 GameManager.instance.localizationManager.AddSource("en-US", new LocaleEN(Setting));
@@ -79,6 +80,7 @@ namespace FasterStartup
             m_Harmony?.UnpatchAll(m_Harmony.Id);
             Setting?.UnregisterInOptionsUI();
             Setting = null;
+            Log.Close();
         }
     }
 }

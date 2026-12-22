@@ -15,7 +15,7 @@ body:
     attributes:
       label: Mod version / MODの版
       description: Shown in Options > Faster Startup – Installer. / オプション > Faster Startup – Installer に表示されます。
-      placeholder: "0.2.3"
+      placeholder: "0.2.6"
     validations:
       required: true
   - type: input
@@ -57,5 +57,8 @@ body:
     attributes:
       label: Logs / ログ
       description: |
-        Please drag these files here. They are in AppData/LocalLow/Colossal Order/Cities Skylines II: Logs/FasterStartup.log, Logs/FasterStartupInstaller.log, Logs/Modding.log and ModsData/FasterStartup/startup_history.csv. The logs can contain your Windows user name as part of folder paths; replace it if you do not want it to be public.
-        次のファイルをここにドラッグしてください。AppData/LocalLow/Colossal Order/Cities Skylines II の中の Logs/FasterStartup.log、Logs/FasterStartupInstaller.log、Logs/Modding.log、ModsData/FasterStartup/startup_history.csv です。ログのフォルダー名には、Windowsのユーザー名が含まれることがあります。公開したくないときは、書き換えてから添付してください。
+        Please attach the zip made by "Report a problem" (Options > Faster Startup, or Faster Startup – Installer): drag it here. Your Windows user name, Steam ID, e-mail addresses and computer name are already taken out; please look through it before you attach it.
+        オプション > Faster Startup（または Faster Startup – Installer）の「不具合を報告する」で作った zip を、ここにドラッグしてください。Windowsのユーザー名、Steam ID、メールアドレス、パソコンの名前は取り除いてあります。添付する前に中身を確かめてください。
+
+        Without the zip: Logs/FasterStartup.log, Logs/FasterStartupInstaller.log, Logs/Modding.log and ModsData/FasterStartup/startup_history.csv in AppData/LocalLow/Colossal Order/Cities Skylines II. These can contain your Windows user name as part of folder paths.
+        zip がないときは、AppData/LocalLow/Colossal Order/Cities Skylines II の中の Logs/FasterStartup.log、Logs/FasterStartupInstaller.log、Logs/Modding.log、ModsData/FasterStartup/startup_history.csv を添付してください。ログのフォルダー名には、Windowsのユーザー名が含まれることがあります。

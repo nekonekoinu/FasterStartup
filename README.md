@@ -73,12 +73,13 @@ dotnet build -c Release FasterStartupInstaller
 | `FasterStartup/Fingerprint.cs` | The fingerprint of the game's search method |
 | `FasterStartup/StartupTimer.cs`, `TimingPatches.cs`, `StateRecord.cs` | Start times and, with "Detailed timing", a record of what was loaded |
 | `FasterStartup/LocalInstall.cs` | Installing and removing (used by both mods) |
+| `FasterStartup/BugReport.cs`, `ModLog.cs` | The report and request buttons (used by both mods), and copies of the log of the last three starts |
 | `FasterStartup/tests/` | Checks run outside the game against the game's assemblies and real mod folders (read only): the answers of the patched code must be those of the original code |
 | `FasterStartupInstaller/` | The mod on Paradox Mods |
 
 ## Bug reports and requests
 
-In [Issues](https://github.com/nekonekoinu/FasterStartup/issues), in English or Japanese.
+In [Issues](https://github.com/nekonekoinu/FasterStartup/issues), in English or Japanese. "Report a problem" on the options page of either mod makes a zip of the logs without personal details and opens the form; nothing is sent automatically.
 
 ## License
 
@@ -152,7 +153,7 @@ dotnet build -c Release FasterStartupInstaller
 
 ## 不具合の報告と要望
 
-[Issues](https://github.com/nekonekoinu/FasterStartup/issues) へどうぞ。日本語で書いて大丈夫です。
+[Issues](https://github.com/nekonekoinu/FasterStartup/issues) へどうぞ。日本語で書いて大丈夫です。どちらのMODのオプションにもある「不具合を報告する」を押すと、個人情報を除いたログの zip を作り、報告ページを開きます。自動では何も送りません。
 
 ## ライセンス
 

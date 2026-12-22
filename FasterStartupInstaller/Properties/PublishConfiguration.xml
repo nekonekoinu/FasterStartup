@@ -56,7 +56,7 @@ This option saves a lot of time, but some mods might need the longer wait, so it
 * When you click "Install or update", it copies two files, FasterStartup.dll and 0Harmony.dll, to the folder Mods/FasterStartup in the game's user data folder (on Windows: AppData/LocalLow/Colossal Order/Cities Skylines II).
 * It never installs or updates anything on its own. After an update of this mod, a notification asks you to click the button again. You can turn the notification off.
 * **Unsubscribing does not delete these files.** See "Removing the mod".
-* It also writes its settings (ModsSettings), logs (Logs) and a table of your start times (ModsData/FasterStartup/startup_history.csv). It sends nothing over the internet.
+* It also writes its settings (ModsSettings), logs (Logs), and a table of your start times, copies of its log and the zips for problem reports (ModsData/FasterStartup). It sends nothing over the internet.
 
 ## Saves, other mods and game updates
 * It does not change saves, cities or the files of other mods. It only reads them faster.
@@ -72,7 +72,7 @@ If you have already unsubscribed: click "Remove Faster Startup" in Options > Fas
 This mod was developed with the help of AI (Claude by Anthropic). The English texts, including this description and the English in-game texts, were written with AI.
 
 ## Bug reports and source code
-https://github.com/nekonekoinu/FasterStartup (English or Japanese). Please attach FasterStartup.log and FasterStartupInstaller.log from the folder Logs.
+https://github.com/nekonekoinu/FasterStartup (English or Japanese). "Report a problem" on the options page makes a zip of the logs (without your Windows user name, Steam ID, e-mail addresses and computer name) and opens the report form. Attach the zip yourself: nothing is sent automatically. For ideas and questions there is "Send a request".
 
 ## Credits
 Uses Harmony by Andreas Pardeike (MIT License, included).
@@ -127,7 +127,7 @@ Uses Harmony by Andreas Pardeike (MIT License, included).
 * 「インストール・更新」を押すと、ゲームのユーザーデータのフォルダー（Windowsでは AppData/LocalLow/Colossal Order/Cities Skylines II）の Mods/FasterStartup へ、FasterStartup.dll と 0Harmony.dll の2つのファイルをコピーします。
 * 自動でインストールや更新をすることはありません。このMODが更新されると通知が出るので、もう一度ボタンを押してください。通知はオフにできます。
 * **サブスクライブを解除しても、この2つのファイルは消えません。** 「MODを外すとき」を参照してください。
-* ほかに、設定（ModsSettings）、ログ（Logs）、起動時間の記録（ModsData/FasterStartup/startup_history.csv）を書き込みます。インターネットへは何も送りません。
+* ほかに、設定（ModsSettings）、ログ（Logs）、起動時間の記録・ログの控え・報告用の zip（ModsData/FasterStartup）を書き込みます。インターネットへは何も送りません。
 
 ## セーブ、ほかのMOD、ゲームの更新
 * セーブや都市、ほかのMODのファイルは変更しません。速く読むだけです。
@@ -143,14 +143,14 @@ Uses Harmony by Andreas Pardeike (MIT License, included).
 このMODはAI（AnthropicのClaude）の支援を受けて作成しました。英語の文章（この説明文と、ゲーム内の英語の表示）はAIで作成しています。
 
 ## 不具合の報告とソースコード
-https://github.com/nekonekoinu/FasterStartup （日本語でも英語でも大丈夫です）。Logs フォルダーの FasterStartup.log と FasterStartupInstaller.log を添付してください。
+https://github.com/nekonekoinu/FasterStartup （日本語でも英語でも大丈夫です）。オプションの「不具合を報告する」を押すと、ログをまとめた zip を作り（Windowsのユーザー名、Steam ID、メールアドレス、パソコンの名前は取り除きます）、報告ページを開きます。zip は自分で添付してください。自動では何も送りません。アイデアや質問は「要望を送る」からどうぞ。
 
 ## クレジット
 Andreas Pardeikeさんの Harmony を使っています（MITライセンス。ライセンス文を同梱）。
 	</LongDescription>
 	<Thumbnail Value="Properties/Thumbnail.png" />
 	<Tag Value="Code Mod" />
-	<ModVersion Value="0.2.5-beta" />
+	<ModVersion Value="0.2.6-beta" />
 	<GameVersion Value="1.7.*" />
 	<ExternalLink Type="github" Url="https://github.com/nekonekoinu/FasterStartup" />
 	<ChangeLog>

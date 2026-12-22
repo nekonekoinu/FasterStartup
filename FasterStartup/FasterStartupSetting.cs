@@ -73,6 +73,19 @@ namespace FasterStartup
             }
         }
 
+        /// <summary>A zip of the logs, and the form on GitHub (BugReport).</summary>
+        [SettingsUIButton]
+        public bool ReportProblem
+        {
+            set => BugReport.ReportProblem();
+        }
+
+        [SettingsUIButton]
+        public bool SendRequest
+        {
+            set => BugReport.SendRequest();
+        }
+
         public bool IsRemoved()
         {
             return !Local.Exists;
@@ -119,6 +132,10 @@ namespace FasterStartup
                 { FasterStartupSetting.TooLateId, t[11] },
                 { Setting.GetOptionLabelLocaleID(nameof(FasterStartupSetting.OpenFolder)), t[12] },
                 { Setting.GetOptionDescLocaleID(nameof(FasterStartupSetting.OpenFolder)), t[13] },
+                { Setting.GetOptionLabelLocaleID(nameof(FasterStartupSetting.ReportProblem)), t[14] },
+                { Setting.GetOptionDescLocaleID(nameof(FasterStartupSetting.ReportProblem)), t[15] },
+                { Setting.GetOptionLabelLocaleID(nameof(FasterStartupSetting.SendRequest)), t[16] },
+                { Setting.GetOptionDescLocaleID(nameof(FasterStartupSetting.SendRequest)), t[17] },
             };
         }
 
@@ -147,6 +164,10 @@ namespace FasterStartup
             "{TIME}, not sped up: the game loaded the mods first",
             "Open the install folder",
             "Opens Mods/FasterStartup in File Explorer. If something is wrong and the buttons do not help, quit the game and delete the folder FasterStartup: that removes the speed-up completely.",
+            "Report a problem",
+            "Makes a zip of the logs for a bug report and opens the report form on GitHub in your browser, with the mod and game versions filled in (a free GitHub account is needed). The zip holds the logs of this mod (this start and the two before it), your start times, the settings of this mod, the game's logs of loading mods and a list of your code mods. Your Windows user name, Steam ID, e-mail addresses and computer name are taken out. Nothing is sent automatically: look at the zip and attach it to the report yourself.",
+            "Send a request",
+            "Opens the form for ideas, requests and questions on GitHub in your browser (a free GitHub account is needed). Japanese or English is fine.",
         };
     }
 
@@ -170,6 +191,10 @@ namespace FasterStartup
             "{TIME}（ゲームが先にMODを読み込んだため、高速化なし）",
             "インストール先のフォルダーを開く",
             "Mods/FasterStartup をエクスプローラーで開きます。不具合があり、ボタンでも解決しないときは、ゲームを終了してから FasterStartup フォルダーを削除してください。高速化を完全に取り除けます。",
+            "不具合を報告する",
+            "不具合の報告用に記録（ログ）をまとめた zip を作り、ブラウザーでGitHubの報告ページを開きます。MODとゲームの版は記入済みになります（GitHubの無料アカウントが必要です）。zip に入るのは、このMODの記録（今回と、その前の2回の起動）、起動時間の記録、このMODの設定、ゲームのMOD読み込みの記録、コードMODの一覧です。Windowsのユーザー名、Steam ID、メールアドレス、パソコンの名前は取り除きます。自動では何も送りません。zip の中身を確かめて、自分で報告に添付してください。",
+            "要望を送る",
+            "アイデア、要望、質問を書くGitHubのページをブラウザーで開きます（GitHubの無料アカウントが必要です）。日本語でも英語でも大丈夫です。",
         };
     }
 }

@@ -96,6 +96,7 @@ namespace FasterStartupInstaller
                     Bundled = LocalInstall.VersionOf(Path.Combine(s_Source, LocalInstall.MainFile));
                 }
 
+                BugReport.Use(Text(typeof(Mod).Assembly.GetName().Version), m => Log.Info(m), m => Log.Warn(m));
                 Setting = new FasterStartupInstallerSetting(this);
                 Setting.RegisterInOptionsUI();
                 GameManager.instance.localizationManager.AddSource("en-US", new LocaleEN(Setting));

@@ -7,6 +7,8 @@ using Game.Modding;
 using Game.Settings;
 using Game.UI.Localization;
 
+using FasterStartup;
+
 namespace FasterStartupInstaller
 {
     // Not named "Setting": ApplyAndSave() saves the first setting whose class has that name, which may be another mod's.
@@ -62,6 +64,19 @@ namespace FasterStartupInstaller
         public bool OpenFolder
         {
             set => Mod.OpenFolder();
+        }
+
+        /// <summary>A zip of the logs, and the form on GitHub (BugReport).</summary>
+        [SettingsUIButton]
+        public bool ReportProblem
+        {
+            set => BugReport.ReportProblem();
+        }
+
+        [SettingsUIButton]
+        public bool SendRequest
+        {
+            set => BugReport.SendRequest();
         }
 
         /// <summary>Whether to show a notification while the speed-up is missing or out of date.</summary>
@@ -143,6 +158,8 @@ namespace FasterStartupInstaller
             { nameof(FasterStartupInstallerSetting.Remove), ("Remove", "Deletes those two files. Press this before you unsubscribe: unsubscribing alone does not delete them.") },
             { nameof(FasterStartupInstallerSetting.OpenFolder), ("Open the install folder", "Opens Mods/FasterStartup in File Explorer, or the Mods folder if Faster Startup is not installed. If something is wrong and the buttons do not help, quit the game and delete the folder FasterStartup: that removes the speed-up completely.") },
             { nameof(FasterStartupInstallerSetting.ShowNotice), ("Notify when not installed or out of date", "Shows a notification in the main menu while Faster Startup is not installed, or is older than the one in this mod.") },
+            { nameof(FasterStartupInstallerSetting.ReportProblem), ("Report a problem", "Makes a zip of the logs for a bug report and opens the report form on GitHub in your browser, with the mod and game versions filled in (a free GitHub account is needed). The zip holds the logs of this mod (this start and the two before it), your start times, the settings of this mod, the game's logs of loading mods and a list of your code mods. Your Windows user name, Steam ID, e-mail addresses and computer name are taken out. Nothing is sent automatically: look at the zip and attach it to the report yourself.") },
+            { nameof(FasterStartupInstallerSetting.SendRequest), ("Send a request", "Opens the form for ideas, requests and questions on GitHub in your browser (a free GitHub account is needed). Japanese or English is fine.") },
         };
 
         protected override string InstallWarning => "Copy Faster Startup to the local Mods folder (Mods/FasterStartup)? It takes effect at the next start of the game. It stays there when you unsubscribe from this mod, until you press Remove.";
@@ -176,6 +193,8 @@ namespace FasterStartupInstaller
             { nameof(FasterStartupInstallerSetting.Remove), ("削除", "上の2つのファイルを削除します。このMODのサブスクライブを解除する前に押してください。解除しただけでは、ファイルは残ります。") },
             { nameof(FasterStartupInstallerSetting.OpenFolder), ("インストール先のフォルダーを開く", "Mods/FasterStartup をエクスプローラーで開きます。未インストールのときは、Modsフォルダーを開きます。不具合があり、ボタンでも解決しないときは、ゲームを終了してから FasterStartup フォルダーを削除してください。高速化を完全に取り除けます。") },
             { nameof(FasterStartupInstallerSetting.ShowNotice), ("未インストール・更新を通知する", "本体が入っていないときと、このMODに入っているものより古いときに、メインメニューで通知します。") },
+            { nameof(FasterStartupInstallerSetting.ReportProblem), ("不具合を報告する", "不具合の報告用に記録（ログ）をまとめた zip を作り、ブラウザーでGitHubの報告ページを開きます。MODとゲームの版は記入済みになります（GitHubの無料アカウントが必要です）。zip に入るのは、このMODの記録（今回と、その前の2回の起動）、起動時間の記録、このMODの設定、ゲームのMOD読み込みの記録、コードMODの一覧です。Windowsのユーザー名、Steam ID、メールアドレス、パソコンの名前は取り除きます。自動では何も送りません。zip の中身を確かめて、自分で報告に添付してください。") },
+            { nameof(FasterStartupInstallerSetting.SendRequest), ("要望を送る", "アイデア、要望、質問を書くGitHubのページをブラウザーで開きます（GitHubの無料アカウントが必要です）。日本語でも英語でも大丈夫です。") },
         };
 
         protected override string InstallWarning => "Faster StartupをローカルのModsフォルダー（Mods/FasterStartup）へコピーしますか？次にゲームを起動したときから有効になります。このMODのサブスクライブを解除しても、「削除」を押すまでは残ります。";
