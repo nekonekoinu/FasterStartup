@@ -41,12 +41,28 @@ namespace FasterStartupInstaller
         private static string s_Source;
         private static DateTime s_Stamp;
         private static Version s_Installed;
+        private static Version s_Running;
+        private static int s_Asked;
 
         /// <summary>The version this mod carries; null if its own files are incomplete.</summary>
         public static Version Bundled { get; private set; }
 
-        /// <summary>The version the game loaded at this start; null if none.</summary>
-        public static Version Running { get; private set; }
+        /// <summary>The version the game loaded at this start; null if none. It may be loaded after this mod, so it is
+        /// looked up until it is found, but not every frame.</summary>
+        public static Version Running
+        {
+            get
+            {
+                int now = Environment.TickCount;
+                if (s_Running == null && (s_Asked == 0 || now - s_Asked > 1000))
+                {
+                    s_Asked = now;
+                    s_Running = AppDomain.CurrentDomain.GetAssemblies().Select(a => a.GetName())
+                        .FirstOrDefault(n => n.Name == nameof(FasterStartup))?.Version;
+                }
+                return s_Running;
+            }
+        }
 
         /// <summary>The version in the local Mods folder now; null if none.</summary>
         public static Version Installed
@@ -79,15 +95,13 @@ namespace FasterStartupInstaller
                     s_Source = Path.Combine(Path.GetDirectoryName(asset.path), ".local");
                     Bundled = LocalInstall.VersionOf(Path.Combine(s_Source, LocalInstall.MainFile));
                 }
-                Running = AppDomain.CurrentDomain.GetAssemblies().Select(a => a.GetName())
-                    .FirstOrDefault(n => n.Name == nameof(FasterStartup))?.Version;
 
                 Setting = new FasterStartupInstallerSetting(this);
                 Setting.RegisterInOptionsUI();
                 GameManager.instance.localizationManager.AddSource("en-US", new LocaleEN(Setting));
                 GameManager.instance.localizationManager.AddSource("ja-JP", new LocaleJA(Setting));
                 AssetDatabase.global.LoadSettings(nameof(FasterStartupInstaller), Setting, new FasterStartupInstallerSetting(this));
-                Log.Info($"OnLoad, carries {Text(Bundled)}, installed {Text(Installed)}, running {Text(Running)}");
+                Log.Info($"OnLoad, carries {Text(Bundled)}, installed {Text(Installed)}");
                 ShowNotice();
             }
             catch (Exception exception)
@@ -125,6 +139,19 @@ namespace FasterStartupInstaller
                 Log.Info($"Removed{(left.Count > 0 ? "; left alone: " + string.Join(", ", left) : "")}");
                 Show(Message("Removed"));
             });
+        }
+
+        public static void OpenFolder()
+        {
+            try
+            {
+                s_Local.OpenFolder();
+            }
+            catch (Exception exception)
+            {
+                Log.Error(exception, "The folder could not be opened");
+                Show(Message("Failed", exception.Message));
+            }
         }
 
         private static void Run(string what, Action action)

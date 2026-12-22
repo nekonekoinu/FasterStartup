@@ -58,6 +58,12 @@ namespace FasterStartupInstaller
             set => Mod.Remove();
         }
 
+        [SettingsUIButton]
+        public bool OpenFolder
+        {
+            set => Mod.OpenFolder();
+        }
+
         /// <summary>Whether to show a notification while the speed-up is missing or out of date.</summary>
         public bool ShowNotice { get; set; } = true;
 
@@ -135,6 +141,7 @@ namespace FasterStartupInstaller
             { nameof(FasterStartupInstallerSetting.Status), ("Status", "Whether the part that speeds up the start is in the local Mods folder. The game loads mods from Paradox Mods only after the slow part of its start, so this part has to be a local mod. Once it is active, its settings are under Options > Faster Startup.") },
             { nameof(FasterStartupInstallerSetting.Install), ("Install or update", "Copies two files (FasterStartup.dll and 0Harmony.dll) to Mods/FasterStartup in the game's user data folder. Takes effect at the next start of the game. Updates are never installed on their own either: press this button again.") },
             { nameof(FasterStartupInstallerSetting.Remove), ("Remove", "Deletes those two files. Press this before you unsubscribe: unsubscribing alone does not delete them.") },
+            { nameof(FasterStartupInstallerSetting.OpenFolder), ("Open the install folder", "Opens Mods/FasterStartup in File Explorer, or the Mods folder if Faster Startup is not installed. If something is wrong and the buttons do not help, quit the game and delete the folder FasterStartup: that removes the speed-up completely.") },
             { nameof(FasterStartupInstallerSetting.ShowNotice), ("Notify when not installed or out of date", "Shows a notification in the main menu while Faster Startup is not installed, or is older than the one in this mod.") },
         };
 
@@ -167,6 +174,7 @@ namespace FasterStartupInstaller
             { nameof(FasterStartupInstallerSetting.Status), ("状態", "起動を速くする本体が、ローカルのModsフォルダーに入っているかどうかです。Paradox ModsのMODは、起動の遅い部分が終わってから読み込まれるので、本体はローカルのMODにする必要があります。有効になると、オプション > Faster Startup に高速化の設定が出ます。") },
             { nameof(FasterStartupInstallerSetting.Install), ("インストール・更新", "ゲームのユーザーデータのフォルダーにある Mods/FasterStartup へ、2つのファイル（FasterStartup.dll と 0Harmony.dll）をコピーします。次にゲームを起動したときから有効になります。更新も自動では行わないので、もう一度このボタンを押してください。") },
             { nameof(FasterStartupInstallerSetting.Remove), ("削除", "上の2つのファイルを削除します。このMODのサブスクライブを解除する前に押してください。解除しただけでは、ファイルは残ります。") },
+            { nameof(FasterStartupInstallerSetting.OpenFolder), ("インストール先のフォルダーを開く", "Mods/FasterStartup をエクスプローラーで開きます。未インストールのときは、Modsフォルダーを開きます。不具合があり、ボタンでも解決しないときは、ゲームを終了してから FasterStartup フォルダーを削除してください。高速化を完全に取り除けます。") },
             { nameof(FasterStartupInstallerSetting.ShowNotice), ("未インストール・更新を通知する", "本体が入っていないときと、このMODに入っているものより古いときに、メインメニューで通知します。") },
         };
 

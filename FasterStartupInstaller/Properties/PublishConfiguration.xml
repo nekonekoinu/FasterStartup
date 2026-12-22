@@ -31,6 +31,8 @@ You will hardly notice it if:
 
 It does not change how long a city takes to load, the frame rate or the simulation speed.
 
+**Some starts cannot be sped up.** If the connection to Paradox Mods is ready within the first few seconds, the game goes through the mods before it loads Faster Startup. This is up to the game and differs from start to start: on the PC measured below it was 2 of 9 starts, and it may be more or fewer on yours. Such a start takes as long as without the mod, and Options > Faster Startup says so.
+
 To see what it does for you: Options > Faster Startup shows how long this start took. Turn off "Speed up loading of mods" for one start to compare.
 
 ## Measured
@@ -64,7 +66,7 @@ This option saves a lot of time, but some mods might need the longer wait, so it
 1. Click "Remove" in Options > Faster Startup – Installer.
 2. Unsubscribe.
 
-If you have already unsubscribed: click "Remove Faster Startup" in Options > Faster Startup, or quit the game and delete the folder Mods/FasterStartup yourself.
+If you have already unsubscribed: click "Remove Faster Startup" in Options > Faster Startup, or click "Open the install folder", quit the game and delete the folder FasterStartup yourself.
 
 ## AI disclosure
 This mod was developed with the help of AI (Claude by Anthropic). The English texts, including this description and the English in-game texts, were written with AI.
@@ -100,6 +102,8 @@ Uses Harmony by Andreas Pardeike (MIT License, included).
 
 都市を読み込む時間、フレームレート、シミュレーションの速さは変わりません。
 
+**高速化できない起動もあります。** Paradox Modsへの接続が最初の数秒で終わると、ゲームはFaster Startupを読み込む前に、MODの処理を始めます。これはゲーム側で決まり、起動のたびに変わります。下の計測をしたパソコンでは9回中2回でしたが、環境によって増減します。その起動にかかる時間はMODなしのときと同じで、オプション > Faster Startup にもそう表示されます。
+
 自分の環境での効果は、オプション > Faster Startup の「今回の起動時間」で分かります。「MODの読み込みを高速化」をオフにして一度起動すると、比べられます。
 
 ## 計測結果
@@ -133,7 +137,7 @@ Uses Harmony by Andreas Pardeike (MIT License, included).
 1. オプション > Faster Startup – Installer の「削除」を押します。
 2. サブスクライブを解除します。
 
-先に解除してしまったときは、オプション > Faster Startup の「Faster Startup を削除」を押すか、ゲームを終了してから Mods/FasterStartup フォルダーを削除してください。
+先に解除してしまったときは、オプション > Faster Startup の「Faster Startup を削除」を押すか、「インストール先のフォルダーを開く」で場所を確かめ、ゲームを終了してから FasterStartup フォルダーを削除してください。
 
 ## AIの利用について
 このMODはAI（AnthropicのClaude）の支援を受けて作成しました。英語の文章（この説明文と、ゲーム内の英語の表示）はAIで作成しています。
@@ -146,7 +150,7 @@ Andreas Pardeikeさんの Harmony を使っています（MITライセンス。�
 	</LongDescription>
 	<Thumbnail Value="Properties/Thumbnail.png" />
 	<Tag Value="Code Mod" />
-	<ModVersion Value="0.2.3-beta" />
+	<ModVersion Value="0.2.4-beta" />
 	<GameVersion Value="1.7.*" />
 	<ExternalLink Type="github" Url="https://github.com/nekonekoinu/FasterStartup" />
 	<ChangeLog>

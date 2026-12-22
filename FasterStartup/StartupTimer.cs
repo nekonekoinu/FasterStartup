@@ -10,6 +10,9 @@ using System.Text;
 using Colossal.IO.AssetDatabase;
 using Colossal.PSI.Environment;
 
+using Game;
+using Game.SceneFlow;
+
 using UnityEngine;
 
 namespace FasterStartup
@@ -58,6 +61,57 @@ namespace FasterStartup
 
         public static string Summary { get; private set; } = "-";
 
+        /// <summary>The game was faster than this mod (see TooLate).</summary>
+        public static bool IsTooLate { get; private set; }
+
+        /// <summary>
+        /// When the connection to Paradox Mods is ready within the first seconds, the game registers the mods of the
+        /// playset before it loads any code mod, local ones included. The slow part is over by then; all that is left
+        /// to do is to say so. Nothing after that counts as the start any more.
+        /// </summary>
+        public static void TooLate()
+        {
+            IsTooLate = s_Written = true;
+            Mod.Log.Info("The game registered the mods of the playset before it loaded this one: this start could not be sped up");
+            GameManager.instance.onGameLoadingComplete += OnFirstLoadingComplete;
+        }
+
+        private static void OnFirstLoadingComplete(Colossal.Serialization.Entities.Purpose purpose, GameMode mode)
+        {
+            GameManager.instance.onGameLoadingComplete -= OnFirstLoadingComplete;
+            if (mode != GameMode.MainMenu)
+            {
+                return;   // straight into a city: the time would include loading it
+            }
+            try
+            {
+                double total = (DateTime.Now - s_ProcessStart).TotalSeconds;
+                Summary = Text(total);
+                Mod.Log.Info($"Main menu, all mods ready: {total:F1} s after the start of the game");
+                Append(string.Format(CultureInfo.InvariantCulture, "{0:yyyy-MM-dd HH:mm:ss},{1},{2},too late,,,,,{3:F1},,,,",
+                    s_ProcessStart, Game.Version.current.shortVersion, Mod.Version, total));
+            }
+            catch (Exception exception)
+            {
+                Mod.Log.Error(exception, "The time of this start was not recorded");
+            }
+        }
+
+        private static string Text(double seconds)
+        {
+            return $"{(int)seconds / 60}:{(int)seconds % 60:00}";
+        }
+
+        private static string Folder => Path.Combine(EnvPath.kUserDataPath, "ModsData", nameof(FasterStartup));
+
+        private static void Append(string row)
+        {
+            string file = Path.Combine(Folder, "startup_history.csv");
+            Directory.CreateDirectory(Folder);
+            string header = File.Exists(file) ? "" : "started,game,mod,speedup,mods,files,before_mods_s,mods_s,total_s,register_files_s,references_s,register_code_mods_s,init_code_mods_s" + Environment.NewLine;
+            File.AppendAllText(file, header + row + Environment.NewLine);
+        }
+
         public static Mark Begin()
         {
             return new Mark { Ticks = Stopwatch.GetTimestamp(), Reads = Reads() };
@@ -81,6 +135,12 @@ namespace FasterStartup
 
         public static void ModsStarted()
         {
+            if (IsTooLate && Summary == "-")
+            {
+                // The game had only got as far as adding the database: its files are registered now, in time after all.
+                IsTooLate = s_Written = false;
+                GameManager.instance.onGameLoadingComplete -= OnFirstLoadingComplete;
+            }
             Loading = !s_Written;
             s_ModsStart = DateTime.Now;
             s_ActivationStart = default;
@@ -115,7 +175,7 @@ namespace FasterStartup
             double total = (now - s_ProcessStart).TotalSeconds;
             double loading = (now - s_ModsStart).TotalSeconds;
             double registering = s_ActivationStart == default ? loading : (s_ActivationStart - s_ModsStart).TotalSeconds;
-            Summary = $"{(int)total / 60}:{(int)total % 60:00}";
+            Summary = Text(total);
             var report = new StringBuilder();
             report.AppendLine($"All mods ready: {total:F1} s after the start of the game, {loading:F1} s of it for the mods of the playset ({mods} mods, {files} files, {Time.frameCount - s_ModsStartFrame} frames, {GC.CollectionCount(0) - s_ModsStartCollections} garbage collections); registering files took {registering:F1} s");
             lock (s_Parts)
@@ -127,28 +187,19 @@ namespace FasterStartup
             }
             Mod.Log.Info(report.ToString());
 
-            string folder = Path.Combine(EnvPath.kUserDataPath, "ModsData", nameof(FasterStartup));
-            string file = Path.Combine(folder, "startup_history.csv");
-            Directory.CreateDirectory(folder);
-            var line = new StringBuilder();
-            if (!File.Exists(file))
-            {
-                line.AppendLine("started,game,mod,speedup,mods,files,before_mods_s,mods_s,total_s,register_files_s,references_s,register_code_mods_s,init_code_mods_s");
-            }
-            line.AppendLine(string.Format(CultureInfo.InvariantCulture, "{0:yyyy-MM-dd HH:mm:ss},{1},{2},{3},{4},{5},{6:F1},{7:F1},{8:F1},{9:F1},{10:F2},{11:F2},{12:F2}",
+            Append(string.Format(CultureInfo.InvariantCulture, "{0:yyyy-MM-dd HH:mm:ss},{1},{2},{3},{4},{5},{6:F1},{7:F1},{8:F1},{9:F1},{10:F2},{11:F2},{12:F2}",
                 s_ProcessStart, Game.Version.current.shortVersion, Mod.Version, speedup, mods, files,
                 total - loading, loading, total, registering, Get("ResolveModAssets"), Get("RegisterMods"), Get("InitializeMods")));
-            File.AppendAllText(file, line.ToString());
             if (Detailed)
             {
-                File.WriteAllText(Path.Combine(folder, $"startup_{s_ProcessStart:yyyyMMdd_HHmmss}_{speedup}.txt"), report.ToString());
+                File.WriteAllText(Path.Combine(Folder, $"startup_{s_ProcessStart:yyyyMMdd_HHmmss}_{speedup}.txt"), report.ToString());
             }
         }
 
         /// <summary>For comparing a start with the speed-up to one without it.</summary>
         public static void RecordState(ParadoxModsDataSource source)
         {
-            StateRecord.Write(Path.Combine(EnvPath.kUserDataPath, "ModsData", nameof(FasterStartup), $"state_{s_ProcessStart:yyyyMMdd_HHmmss}.txt"), source);
+            StateRecord.Write(Path.Combine(Folder, $"state_{s_ProcessStart:yyyyMMdd_HHmmss}.txt"), source);
         }
 
         private static double Get(string name)

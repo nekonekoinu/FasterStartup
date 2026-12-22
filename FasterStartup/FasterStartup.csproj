@@ -4,7 +4,7 @@
     <TargetFramework>netstandard2.1</TargetFramework>
     <AssemblyName>FasterStartup</AssemblyName>
     <RootNamespace>FasterStartup</RootNamespace>
-    <Version>0.2.3</Version>
+    <Version>0.2.4</Version>
     <Nullable>disable</Nullable>
     <ImplicitUsings>disable</ImplicitUsings>
     <LangVersion>latest</LangVersion>
@@ -19,7 +19,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Reference Include="Game;Colossal.Core;Colossal.Logging;Colossal.IO.AssetDatabase;Colossal.Localization;Colossal.Mono.Cecil;Colossal.PSI.Common;Unity.Entities;UnityEngine.CoreModule">
+    <Reference Include="Game;Colossal.Core;Colossal.Logging;Colossal.IO.AssetDatabase;Colossal.Localization;Colossal.Mono.Cecil;Colossal.PSI.Common;Colossal.UI.Binding;Unity.Entities;UnityEngine.CoreModule">
       <HintPath>$(ManagedPath)\%(Identity).dll</HintPath>
       <Private>false</Private>
     </Reference>

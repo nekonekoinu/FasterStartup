@@ -31,10 +31,14 @@ Two starts before the mod was made took 16:36 and 15:44.
 
 ## Two parts
 
-The game loads mods from Paradox Mods only after the slow part of its start. Local mods are loaded before it. So there are two mods:
+The game loads mods from Paradox Mods only after the slow part of its start. Local mods are normally loaded before it (see the next section for the exception). So there are two mods:
 
 - **`FasterStartup`** does the work. It has to be in the local `Mods` folder.
 - **`FasterStartupInstaller`** is what you get on Paradox Mods. It carries the other one in the folder `.local`, which the game skips, and copies it to `Mods/FasterStartup` only when you press the button. It never installs, updates or removes anything on its own.
+
+## Starts that cannot be sped up
+
+After the login to Paradox Mods, `GameManager.RegisterPdxSdk` registers the mods of the playset. If the login and the synchronization are done within the first few seconds, the game waits for this registration before it loads any code mod, local ones included ("Preload Mods at boot" in `SceneFlow.log`). Otherwise it loads the local mods first and the playset later ("Defer Mods load"). Only the second kind of start can be sped up. On the PC measured above, 2 of 9 starts were of the first kind. The options page says so, and `startup_history.csv` marks these starts as `too late`.
 
 ## How it works
 
@@ -113,10 +117,14 @@ MODをたくさん使っているときの、Cities: Skylines II の起動時間
 
 ## 2つのMODに分かれている理由
 
-Paradox ModsのMODは、起動の遅い部分が終わってから読み込まれます。ローカルのMODは、その前に読み込まれます。そのため、2つに分けています。
+Paradox ModsのMODは、起動の遅い部分が終わってから読み込まれます。ローカルのMODは、通常はその前に読み込まれます（例外は次の節）。そのため、2つに分けています。
 
 - **`FasterStartup`**: 起動を速くする本体です。ローカルの `Mods` フォルダーに置く必要があります。
 - **`FasterStartupInstaller`**: Paradox Modsで配布するMODです。本体を、ゲームが読み飛ばす `.local` フォルダーに入れて持っていて、ボタンを押したときだけ `Mods/FasterStartup` へコピーします。自動でインストール・更新・削除をすることはありません。
+
+## 高速化できない起動
+
+ゲームは、Paradox Modsへのログインの後に、プレイセットのMODを登録します（`GameManager.RegisterPdxSdk`）。ログインと同期が最初の数秒で終わると、ローカルのものを含むコードMODを読み込む前に、この登録が終わるのを待ちます（`SceneFlow.log` の「Preload Mods at boot」）。間に合わなければ、先にローカルのMODを読み込み、プレイセットは後で登録します（「Defer Mods load」）。高速化できるのは後者だけです。上の計測をしたパソコンでは、9回中2回が前者でした。その場合はオプションに表示され、`startup_history.csv` に `too late` と記録されます。
 
 ## 仕組み
 

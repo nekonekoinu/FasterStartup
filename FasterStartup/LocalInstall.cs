@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Reflection;
@@ -37,6 +38,17 @@ namespace FasterStartup
         public DateTime Stamp => File.GetLastWriteTimeUtc(Path.Combine(m_Target, MainFile));
 
         public bool Exists => File.Exists(Path.Combine(m_Target, MainFile));
+
+        /// <summary>Shows the folder in File Explorer; the closest one above it while nothing is installed.</summary>
+        public void OpenFolder()
+        {
+            string folder = Path.GetFullPath(m_Target);
+            while (!Directory.Exists(folder))
+            {
+                folder = Path.GetDirectoryName(folder) ?? throw new DirectoryNotFoundException(m_Target);
+            }
+            Process.Start(new ProcessStartInfo { FileName = "explorer.exe", Arguments = $"\"{folder}\"", UseShellExecute = true })?.Dispose();
+        }
 
         public static Version VersionOf(string file)
         {

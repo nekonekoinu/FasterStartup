@@ -8,6 +8,7 @@ using Colossal.PSI.Environment;
 
 using Game.Modding;
 using Game.Settings;
+using Game.UI.Localization;
 
 namespace FasterStartup
 {
@@ -29,7 +30,11 @@ namespace FasterStartup
         public bool DetailedTiming { get; set; }
 
         /// <summary>A line of text on the options page: how long this start took.</summary>
-        public string ThisStart => StartupTimer.Summary;
+        public LocalizedString ThisStart => StartupTimer.IsTooLate
+            ? new LocalizedString(TooLateId, null, new Dictionary<string, ILocElement> { { "TIME", LocalizedString.Value(StartupTimer.Summary) } })
+            : LocalizedString.Value(StartupTimer.Summary);
+
+        internal const string TooLateId = "FasterStartup.TooLate";
 
         /// <summary>Takes this mod out of the local Mods folder, also when the installer on Paradox Mods is already gone.</summary>
         [SettingsUIButton]
@@ -47,6 +52,23 @@ namespace FasterStartup
                 catch (Exception exception)
                 {
                     Mod.Log.Error(exception, "Could not be removed");
+                }
+            }
+        }
+
+        /// <summary>For looking at the files, or deleting them by hand, when something is wrong.</summary>
+        [SettingsUIButton]
+        public bool OpenFolder
+        {
+            set
+            {
+                try
+                {
+                    Local.OpenFolder();
+                }
+                catch (Exception exception)
+                {
+                    Mod.Log.Error(exception, "The folder could not be opened");
                 }
             }
         }
@@ -94,6 +116,9 @@ namespace FasterStartup
                 { Setting.GetOptionLabelLocaleID(nameof(FasterStartupSetting.Remove)), t[8] },
                 { Setting.GetOptionDescLocaleID(nameof(FasterStartupSetting.Remove)), t[9] },
                 { Setting.GetOptionWarningLocaleID(nameof(FasterStartupSetting.Remove)), t[10] },
+                { FasterStartupSetting.TooLateId, t[11] },
+                { Setting.GetOptionLabelLocaleID(nameof(FasterStartupSetting.OpenFolder)), t[12] },
+                { Setting.GetOptionDescLocaleID(nameof(FasterStartupSetting.OpenFolder)), t[13] },
             };
         }
 
@@ -113,12 +138,15 @@ namespace FasterStartup
             "Detailed timing (troubleshooting)",
             "Does not make anything faster. Also measures the parts of each phase, and records which files, code mods and prefabs were loaded, to compare starts (ModsData/FasterStartup; about 10 MB per start with 1,000 mods). Takes effect at the next start of the game.",
             "This start",
-            "Time from the start of the game until every mod was ready. Each start is added to ModsData/FasterStartup/startup_history.csv.",
+            "Time from the start of the game until every mod was ready. Each start is added to ModsData/FasterStartup/startup_history.csv. When the connection to Paradox Mods is ready very early, the game loads the mods before Faster Startup. Such a start cannot be sped up and is marked here. Whether it happens differs from start to start.",
             "Shorter waits between mods",
             "The game pauses for four frames after each mod it switches on; this makes it one. Off by default, because some mods might need the longer wait: turn it on only if every mod still loads properly, and check that before you save a city. Takes effect at the next start of the game.",
             "Remove Faster Startup",
             "Deletes the files of this mod from the local Mods folder (Mods/FasterStartup). It stays active until you quit the game.",
             "Delete Faster Startup from the local Mods folder? From the next start on, the game loads mods at its own speed again.",
+            "{TIME}, not sped up: the game loaded the mods first",
+            "Open the install folder",
+            "Opens Mods/FasterStartup in File Explorer. If something is wrong and the buttons do not help, quit the game and delete the folder FasterStartup: that removes the speed-up completely.",
         };
     }
 
@@ -133,12 +161,15 @@ namespace FasterStartup
             "詳しい計測（不具合の調査用）",
             "起動は速くなりません。各段階の内訳も計測し、読み込まれたファイル・コードMOD・プレハブを記録します。起動どうしの比較に使います（ModsData/FasterStartup。MODが1,000個ほどだと、起動1回につき約10MB）。次にゲームを起動したときから有効になります。",
             "今回の起動時間",
-            "ゲームの起動から、すべてのMODの準備が終わるまでの時間です。起動のたびに ModsData/FasterStartup/startup_history.csv へ記録します。",
+            "ゲームの起動から、すべてのMODの準備が終わるまでの時間です。起動のたびに ModsData/FasterStartup/startup_history.csv へ記録します。Paradox Modsへの接続がとても早く終わると、ゲームがFaster Startupより先にMODを読み込みます。その起動は速くできないので、ここにそう表示します。起こるかどうかは、起動のたびに変わります。",
             "MODごとの待ち時間を短縮",
             "ゲームは、MODを1つ有効にするたびに4フレーム待ちます。これを1フレームにします。長い待ち時間を必要とするMODがあるかもしれないので、既定ではオフです。オンにするときは、都市をセーブする前に、すべてのMODが正しく読み込まれているか確かめてください。次にゲームを起動したときから有効になります。",
             "Faster Startup を削除",
             "ローカルのModsフォルダー（Mods/FasterStartup）から、このMODのファイルを削除します。ゲームを終了するまでは、有効なままです。",
             "Faster StartupをローカルのModsフォルダーから削除しますか？次の起動から、MODの読み込みはゲーム本来の速さに戻ります。",
+            "{TIME}（ゲームが先にMODを読み込んだため、高速化なし）",
+            "インストール先のフォルダーを開く",
+            "Mods/FasterStartup をエクスプローラーで開きます。不具合があり、ボタンでも解決しないときは、ゲームを終了してから FasterStartup フォルダーを削除してください。高速化を完全に取り除けます。",
         };
     }
 }

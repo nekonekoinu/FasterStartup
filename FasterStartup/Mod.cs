@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 
 using Colossal.IO.AssetDatabase;
 using Colossal.Logging;
@@ -20,7 +21,7 @@ namespace FasterStartup
     /// </summary>
     public class Mod : IMod
     {
-        public const string Version = "0.2.3";
+        public const string Version = "0.2.4";
 
         public static readonly ILog Log = LogManager.GetLogger(nameof(FasterStartup)).SetShowsErrorsInUI(false);
 
@@ -49,6 +50,10 @@ namespace FasterStartup
                     WaitPatches.Apply(m_Harmony);
                 }
                 TimingPatches.Apply(m_Harmony, Setting.DetailedTiming);
+                if (AssetDatabase.global.databases.Contains(AssetDatabase<ParadoxMods>.instance))
+                {
+                    StartupTimer.TooLate();
+                }
             }
             catch (Exception exception)
             {

@@ -118,7 +118,15 @@ namespace FasterStartup
 
         private static void PopulatePrefix()
         {
-            StartupTimer.ModsStarted();
+            try
+            {
+                StartupTimer.ModsStarted();
+            }
+            catch (Exception exception)
+            {
+                // The game may call this from another thread. Whatever happens here, its own work has to go on.
+                Mod.Log.Warn(exception, "This start is not timed");
+            }
         }
 
         private static void ActivatePrefix(bool isActive)
