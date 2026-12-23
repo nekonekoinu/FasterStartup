@@ -10,11 +10,15 @@
 **The more mods you use, the more time this mod saves when the game starts.** With 973 mods on one PC, the time until every mod was ready went from about 15 minutes to about 10, and to about 6 with one more option.
 
 ## You have to agree to add files to the game's folder
-Subscribing alone does not speed anything up. By the time the game loads a mod, much of the slow work is already over, so the part that does the work has to be started before the game, from the game's own folder. Without it, this mod does nothing.
+**Subscribing alone does not speed anything up.**
+
+When the game starts, it first checks the files of all your mods. With many mods, this check alone takes minutes. A normal mod only starts running when most of this check is over, which is too late to speed it up.
+
+That is why this mod adds a small part to the game's own folder, where it can start before the check begins. Please install it with the steps below.
 
 1. Subscribe and start the game once.
 2. Go to Options > Faster Startup and click "Install or update" (or click the notification in the main menu). It tells you what will be added and asks for your consent.
-3. The next start is the first faster one.
+3. Quit the game. It starts faster from the next start on.
 
 Please know this before you agree:
 
@@ -95,11 +99,15 @@ Uses Harmony by Andreas Pardeike (MIT License, included). It is started by Unity
 **MODが多いほど、ゲームの起動時間を短くできるMODです。** MOD 973個のパソコンでは、すべてのMODの準備が終わるまでの時間が、約15分から約10分に、オプションを1つ加えると約6分になりました。
 
 ## ゲームのフォルダーへのファイルの追加に、同意が必要です
-サブスクライブしただけでは、起動は速くなりません。MODが読み込まれるころには、時間のかかる処理の多くが終わっています。そのため、起動を速くする部品は、ゲームのフォルダーに置いて、ゲーム本体より先に動かす必要があります。この部品がなければ、このMODは何もしません。
+**サブスクライブしただけでは、起動は速くなりません。**
+
+ゲームは起動するとき、まず全MODのファイルを確認します。MODが多いと、この確認だけで何分もかかります。しかし、普通のMODが動き始めるのは、この確認がほとんど終わった後なので、MODのままでは確認を速くできません。
+
+そこで、起動を速くする部品をゲームのフォルダーに追加し、確認が始まる前に動くようにします。下の手順でインストールしてください。
 
 1. サブスクライブして、ゲームを一度起動します。
 2. オプション > Faster Startup の「インストール・更新」を押します（メインメニューの通知をクリックしてもできます）。追加するものの説明が出るので、同意するときは「はい」を押してください。
-3. その次の起動から速くなります。
+3. 一旦ゲームを終了してください。その次の起動から速くなります。
 
 同意する前に、次のことを知っておいてください。
 

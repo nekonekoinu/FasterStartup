@@ -33,7 +33,7 @@ One start each, from starting the game:
 
 ## Two parts
 
-By the time the game loads a mod, much of the slow work is already over, and local mods are not reliably early enough either. So the speed-up is started before the game itself:
+When the game starts, it first checks the files of all your mods. With many mods, this check alone takes minutes. A normal mod only starts running when most of this check is over, which is too late to speed it up. Local mods are not reliably early enough either. So the speed-up is started before the check begins, from the game's own folder:
 
 - **`FasterStartup`** is the mod on Paradox Mods: the options and the install button. It carries the other part in the folder `.early`, which the game skips. On its own it speeds up nothing.
 - **`FasterStartupEarly`** (`FasterStartup.Early.dll`) does the work. It is started by [UnityDoorstop](https://github.com/NeighTools/UnityDoorstop) 4.5.0 from the folder of `Cities2.exe`.
@@ -127,7 +127,7 @@ MOD 973個（うちコードMOD 130個）、アセット 217,418個、パッケ�
 
 ## 2つの部分
 
-MODが読み込まれるころには、時間のかかる処理の多くが終わっています。ローカルのMODも、確実に間に合うとは限りません。そのため、高速化の部品はゲーム本体より先に動かします。
+ゲームは起動するとき、まず全MODのファイルを確認します。MODが多いと、この確認だけで何分もかかります。しかし、普通のMODが動き始めるのは、この確認がほとんど終わった後なので、MODのままでは確認を速くできません。ローカルのMODも、確実に間に合うとは限りません。そこで、起動を速くする部品をゲームのフォルダーに追加し、確認が始まる前に動くようにします。
 
 - **`FasterStartup`**: Paradox Modsで配布するMODです。設定画面とインストールボタンの担当で、部品を、ゲームが読み飛ばす `.early` フォルダーに入れて持っています。これだけでは起動は速くなりません。
 - **`FasterStartupEarly`**（`FasterStartup.Early.dll`）: 起動を速くする部品です。`Cities2.exe` のあるフォルダーから、[UnityDoorstop](https://github.com/NeighTools/UnityDoorstop) 4.5.0 によって起動されます。
