@@ -31,10 +31,11 @@ namespace Doorstop
             }
         }
 
-        // The same version mods bring along, loaded the way the game loads libraries: without a location.
+        // A copy of our own under a name of its own (see .lib/rename.ps1): one called 0Harmony would be given to all mods
+        // instead of the one the game picks for them. Without a location, the way the game loads libraries.
         private static Assembly ResolveHarmony(object sender, ResolveEventArgs args)
         {
-            if ((args.RequestingAssembly != null && args.RequestingAssembly != s_Self) || new AssemblyName(args.Name).Name != "0Harmony")
+            if (new AssemblyName(args.Name).Name != "FasterStartup.Harmony")
             {
                 return null;
             }

@@ -1,0 +1,7 @@
+// The "mod" of HarmonyTest.cs, compiled against Harmony 2.3 or later: the conversion of a MethodInfo to a HarmonyMethod is new there.
+using System.Reflection;using System.Runtime.CompilerServices;using HarmonyLib;
+public static class NewMod{
+ [MethodImpl(MethodImplOptions.NoInlining)]public static int Target(){return 1;}
+ public static void After(ref int __result){__result=2;}
+ public static string Run(){return typeof(Harmony).Assembly.GetName().Version+" "+Patch();}
+ static string Patch(){MethodInfo after=typeof(NewMod).GetMethod("After");new Harmony("new mod").Patch(typeof(NewMod).GetMethod("Target"),postfix:after);return Target()==2?"patched":"not patched";}}

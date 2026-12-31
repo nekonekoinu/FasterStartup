@@ -1,4 +1,5 @@
-Harmony (0Harmony.dll), https://github.com/pardeike/Harmony
+Harmony 2.2.2 (0Harmony.dll), https://github.com/pardeike/Harmony
+Included as FasterStartup.Harmony: the name of the library and of its shared state are changed, nothing else.
 
 MIT License
 

@@ -47,7 +47,7 @@ The mod adds these files next to `Cities2.exe` only when the player presses "Ins
 
 ## How it works
 
-The patches use [Harmony](https://github.com/pardeike/Harmony).
+The patches below use [Harmony](https://github.com/pardeike/Harmony) 2.2.2 to replace these parts of the game. The included copy is renamed to `FasterStartup.Harmony` (by `FasterStartupEarly/.lib/rename.ps1`), because it is loaded before any mod: under its usual name, all mods would use this version instead of the one the game picks from the copies included with the mods.
 
 | Game code | What the mod changes |
 |---|---|
@@ -141,7 +141,7 @@ MOD 973個（うちコードMOD 130個）、アセット 217,418個、パッケ�
 
 ## 仕組み
 
-[Harmony](https://github.com/pardeike/Harmony) を使って、ゲームの次の処理を置き換えます。
+[Harmony](https://github.com/pardeike/Harmony) 2.2.2 を使って、ゲームの次の処理を置き換えます。同梱しているコピーは、`FasterStartupEarly/.lib/rename.ps1` で名前を `FasterStartup.Harmony` に変えています。どのMODよりも先に読み込まれるので、元の名前のままだと、ゲームがMODの持つ Harmony の中から選んだものではなく、この 2.2.2 がすべてのMODで使われてしまいます。
 
 | ゲームの処理 | 変更点 |
 |---|---|

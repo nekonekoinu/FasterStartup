@@ -6,7 +6,7 @@
     <TargetFramework>netstandard2.1</TargetFramework>
     <AssemblyName>FasterStartup.Early</AssemblyName>
     <RootNamespace>FasterStartup</RootNamespace>
-    <Version>0.4.0</Version>
+    <Version>0.4.1</Version>
     <Nullable>disable</Nullable>
     <ImplicitUsings>disable</ImplicitUsings>
     <LangVersion>latest</LangVersion>
@@ -19,7 +19,7 @@
     <Compile Remove="bin\**;obj\**;tests\**" />
     <Compile Include="..\FasterStartup\Shared.cs" Link="Shared.cs" />
     <!-- The dot keeps the game from picking the file up when this folder lies inside its user data folder. -->
-    <EmbeddedResource Include=".lib\0Harmony.dll" LogicalName="Harmony" />
+    <EmbeddedResource Include=".lib\FasterStartup.Harmony.dll" LogicalName="Harmony" />
   </ItemGroup>
 
   <ItemGroup>
@@ -27,8 +27,8 @@
       <HintPath>$(ManagedPath)\%(Identity).dll</HintPath>
       <Private>false</Private>
     </Reference>
-    <Reference Include="0Harmony">
-      <HintPath>.lib\0Harmony.dll</HintPath>
+    <Reference Include="FasterStartup.Harmony">
+      <HintPath>.lib\FasterStartup.Harmony.dll</HintPath>
       <Private>false</Private>
     </Reference>
   </ItemGroup>

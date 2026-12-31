@@ -187,10 +187,14 @@ Andreas Pardeikeさんの Harmony を使っています（MITライセンス。�
 	<Thumbnail Value="Properties/Thumbnail.png" />
 	<Screenshot Value="Properties/Options_en.jpg" />
 	<Tag Value="Code Mod" />
-	<ModVersion Value="0.4.0-beta" />
+	<ModVersion Value="0.4.1-beta" />
 	<GameVersion Value="1.7.*" />
 	<ExternalLink Type="github" Url="https://github.com/nekonekoinu/FasterStartup" />
 	<ChangeLog>
-First public beta. / 最初の公開β版です。
+Fixed: while the speed-up was installed, mods that require Harmony 2.3 or later (for example, some Write Everywhere modules) could cause constant errors (MissingMethodException, "HarmonyMethod.op_Implicit").
+If you have already installed the speed-up, updating the mod alone does not apply the fix. After the update, please click "Install or update" in Options > Faster Startup once more, then restart the game. Turning the speed-up off in the options or unsubscribing does not stop these errors. To stop them without the update, click "Remove" and restart the game.
+
+修正：高速化をインストールしていると、Harmony 2.3 以降を必要とするMOD（Write Everywhere の一部のモジュールなど）で、エラー（MissingMethodException、「HarmonyMethod.op_Implicit」）が出続けることがある不具合を直しました。
+すでに高速化をインストールしている方は、MODを更新しただけでは修正が反映されません。更新の後に、オプション > Faster Startup の「インストール・更新」をもう一度押してから、ゲームを再起動してください。オプションで高速化をオフにしたり、サブスクライブを解除したりするだけでは、このエラーは止まりません。更新せずに止めるには、「削除」を押してからゲームを再起動してください。
 	</ChangeLog>
 </Publish>
